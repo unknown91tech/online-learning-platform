@@ -1,0 +1,725 @@
+<title>How eLearn Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a two-column handbook. A sticky contents rail on the left, a 46rem reading column on the right; it stacks on phones. */
+:root {
+  --bg: #f5f6f3;
+  --surface: #ffffff;
+  --sunk: #eceee9;
+  --ink: #17201c;
+  --muted: #59645f;
+  --line: #d8dcd5;
+  --accent: #1d6b58;
+  --accent-soft: #e1eee8;
+  --s400: #9a5b00; --s400-bg: #fbefd9;
+  --s401: #b3261e; --s401-bg: #fbe4e1;
+  --s404: #4b5563; --s404-bg: #e8eaee;
+  --s409: #6941c6; --s409-bg: #efe9fb;
+  --ok: #1d6b58;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111513; --surface: #181d1a; --sunk: #0c0f0e; --ink: #e4e9e5; --muted: #98a39d; --line: #2a322e;
+    --accent: #63c3a5; --accent-soft: #1b2d26;
+    --s400: #f0b75a; --s400-bg: #33270f;
+    --s401: #f2877e; --s401-bg: #3a1a18;
+    --s404: #b4bcc8; --s404-bg: #252a31;
+    --s409: #b9a0f5; --s409-bg: #2a2140;
+    --ok: #63c3a5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111513; --surface: #181d1a; --sunk: #0c0f0e; --ink: #e4e9e5; --muted: #98a39d; --line: #2a322e;
+  --accent: #63c3a5; --accent-soft: #1b2d26;
+  --s400: #f0b75a; --s400-bg: #33270f;
+  --s401: #f2877e; --s401-bg: #3a1a18;
+  --s404: #b4bcc8; --s404-bg: #252a31;
+  --s409: #b9a0f5; --s409-bg: #2a2140;
+  --ok: #63c3a5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-block: 2.5rem 4rem;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 3rem;
+}
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem 3rem; }
+}
+
+/* contents rail */
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; }
+nav.toc p { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.6rem; font-weight: 600; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+nav.toc a { display: block; padding: 0.3rem 0.6rem; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+nav.toc a:hover { background: var(--sunk); color: var(--ink); }
+@media (max-width: 900px) {
+  nav.toc { position: static; }
+  nav.toc ol { flex-direction: row; overflow-x: auto; gap: 0.4rem; padding-bottom: 0.4rem; }
+  nav.toc a { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); }
+}
+
+main { min-width: 0; max-width: 46rem; }
+
+header.intro .eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 0.5rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.1rem); margin: 0 0 1rem; letter-spacing: -0.02em; font-weight: 700; }
+h2 { font-size: 1.7rem; margin: 0 0 0.8rem; letter-spacing: -0.01em; font-weight: 700; }
+h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; font-weight: 600; }
+p { margin: 0 0 1rem; }
+.lead { font-size: 1.12rem; color: var(--muted); max-width: 40rem; }
+section { padding-top: 3.25rem; scroll-margin-top: 1rem; }
+section > h2 { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--sunk); padding: 0.1em 0.35em; border-radius: 4px; font-variant-ligatures: none; overflow-wrap: anywhere; }
+pre { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55; background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; overflow-x: auto; margin: 0.6rem 0 1.2rem; font-variant-ligatures: none; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre .c { color: var(--muted); }
+
+/* layer stack */
+.stack { display: flex; flex-direction: column; margin: 1.25rem 0 1rem; }
+.layer { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.layer .name { font-weight: 600; }
+.layer .name small { display: block; font-weight: 400; color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; margin-top: 0.15rem; }
+.layer .what { color: var(--ink); font-size: 0.95rem; min-width: 0; }
+.layer.client { border-left: 4px solid var(--muted); }
+.layer.server { border-left: 4px solid var(--accent); }
+.layer.db { border-left: 4px solid var(--s409); }
+.arrow { height: 1.6rem; display: flex; align-items: center; padding-left: 5.5rem; color: var(--muted); font-size: 0.78rem; gap: 0.5rem; }
+.arrow::before { content: ""; width: 2px; height: 100%; background: var(--line); }
+.group-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0.75rem 0 0.4rem; font-weight: 600; }
+@media (max-width: 560px) {
+  .layer { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .arrow { padding-left: 1.5rem; }
+}
+
+/* source cards */
+.sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: 1rem 0 1.5rem; }
+@media (max-width: 640px) { .sources { grid-template-columns: minmax(0, 1fr); } }
+.source { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; min-width: 0; }
+.source h3 { margin: 0 0 0.15rem; font-size: 1.05rem; }
+.source .when { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin: 0 0 0.5rem; }
+.source p { font-size: 0.93rem; margin: 0; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.8rem 0 1.2rem; font-size: 0.88rem; }
+.pipeline span { background: var(--accent-soft); color: var(--ink); padding: 0.3rem 0.6rem; border-radius: 6px; }
+.pipeline i { color: var(--muted); font-style: normal; }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 0.6rem 0 1.4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--sunk); white-space: nowrap; }
+td code { font-size: 0.8em; }
+td.file { white-space: nowrap; }
+
+.status { display: inline-block; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 500; padding: 0.1rem 0.45rem; border-radius: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.s400 { color: var(--s400); background: var(--s400-bg); }
+.s401, .s403 { color: var(--s401); background: var(--s401-bg); }
+.s404 { color: var(--s404); background: var(--s404-bg); }
+.s409 { color: var(--s409); background: var(--s409-bg); }
+.s200 { color: var(--ok); background: var(--accent-soft); }
+
+/* walkthrough */
+ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 1rem 0 1.5rem; display: flex; flex-direction: column; gap: 0; }
+ol.steps > li { counter-increment: step; position: relative; padding: 0 0 1.2rem 2.75rem; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 600; font-size: 0.85rem; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+ol.steps > li::after { content: ""; position: absolute; left: 0.9rem; top: 2.1rem; bottom: 0.2rem; width: 2px; background: var(--line); }
+ol.steps > li:last-child::after { display: none; }
+.steps .where { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 0.2rem; overflow-wrap: anywhere; }
+.steps strong { display: block; margin-bottom: 0.15rem; }
+.steps p { margin: 0; font-size: 0.95rem; }
+.steps .fail { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+
+.callout { background: var(--accent-soft); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 1rem 0 1.4rem; font-size: 0.95rem; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* layered checks */
+.check-layer { margin-top: 2rem; }
+.check-layer h3 { margin: 0 0 0.25rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.check-layer h3 .tag { font-family: var(--font-body); font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.check-layer > p { font-size: 0.93rem; color: var(--muted); }
+
+/* oop */
+.oop { margin-top: 2.2rem; }
+.oop h3 { margin: 0 0 0.4rem; }
+.oop .files { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.5rem; }
+.oop ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.oop li { margin-bottom: 0.25rem; }
+
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; margin: 1rem 0; }
+.diagram pre.mermaid { background: none; border: none; margin: 0; padding: 0; text-align: center; }
+
+dl.qa { margin: 1rem 0 0; }
+dl.qa dt { font-weight: 600; margin-top: 1.2rem; }
+dl.qa dd { margin: 0.25rem 0 0; color: var(--ink); }
+
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+</style>
+
+<div class="page">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#layers">The layers</a></li>
+      <li><a href="#data">Where data comes from</a></li>
+      <li><a href="#walkthrough">One click, end to end</a></li>
+      <li><a href="#login">Login and sessions</a></li>
+      <li><a href="#checks">Every check</a></li>
+      <li><a href="#errors">Errors as JSON</a></li>
+      <li><a href="#oop">OOP techniques</a></li>
+      <li><a href="#questions">Likely questions</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <p class="eyebrow">SRH Heidelberg · Topic #4 · Online Learning Platform</p>
+      <h1>How eLearn works</h1>
+      <p class="lead">A tour of the code for the team: how a click becomes a database row, where every piece of data comes from, which checks protect it, and where each OOP technique lives.</p>
+      <p>Java paths are relative to <code>backend/src/main/java/com/elearning/</code>. Paths that start with <code>frontend/</code> are in the Next.js app.</p>
+    </header>
+
+    <!-- ============================================================ LAYERS -->
+    <section id="layers">
+      <h2>The layers</h2>
+      <p>Every request travels down this stack and the answer travels back up as JSON. Each layer talks only to the one directly below it, so the rules are in one place and the screens stay simple.</p>
+
+      <div class="stack">
+        <div class="group-label">In the browser</div>
+        <div class="layer client">
+          <div class="name">React pages<small>frontend/app, components</small></div>
+          <div class="what">Shows data and sends requests through one helper, <code>frontend/lib/api.ts</code>. No business rules here: a page can hide a button, but the backend decides.</div>
+        </div>
+        <div class="arrow">fetch("/api/…") with the session cookie</div>
+        <div class="layer client">
+          <div class="name">Next.js server<small>port 3000 · next.config.mjs</small></div>
+          <div class="what">Forwards every <code>/api/*</code> request to Spring Boot on port 8080. The browser sees one website, so the login cookie works and there are no CORS problems.</div>
+        </div>
+        <div class="arrow">HTTP to localhost:8080</div>
+        <div class="group-label">Spring Boot backend (Java 21)</div>
+        <div class="layer server">
+          <div class="name">Security filter<small>security/SecurityConfig.java</small></div>
+          <div class="what">Reads the session cookie, finds who is logged in and checks that their role may call this URL. Stops the request with 401 or 403 before any of our code runs.</div>
+        </div>
+        <div class="arrow">allowed</div>
+        <div class="layer server">
+          <div class="name">Controllers<small>web/*Controller.java</small></div>
+          <div class="what">Map a URL and HTTP method to one Java method. <code>@Valid</code> checks the JSON body against the request records in <code>web/dto</code>. They hold no logic and just call a service.</div>
+        </div>
+        <div class="arrow">method call</div>
+        <div class="layer server">
+          <div class="name">Services<small>service/*.java</small></div>
+          <div class="what">Business rules: ownership, enrollment, deadlines, certificates. Each public method is one <code>@Transactional</code> unit, so either everything is saved or nothing is.</div>
+        </div>
+        <div class="arrow">uses</div>
+        <div class="layer server">
+          <div class="name">Domain model<small>model/*.java</small></div>
+          <div class="what">JPA entities that protect their own data. A <code>Submission</code> refuses an invalid grade and an <code>Enrollment</code> refuses an illegal status change.</div>
+        </div>
+        <div class="arrow">load / save</div>
+        <div class="layer server">
+          <div class="name">Data access<small>repository/ · query/</small></div>
+          <div class="what">Two styles. <code>repository/</code> uses Spring Data JPA for simple loads and saves. <code>query/</code> holds hand-written SQL joins run with <code>JdbcTemplate</code> for lists and counts.</div>
+        </div>
+        <div class="arrow">JDBC over SSL · pool of 3 connections</div>
+        <div class="group-label">Database</div>
+        <div class="layer db">
+          <div class="name">PostgreSQL on Supabase<small>schema "elearning"</small></div>
+          <div class="what">Nine tables created by Flyway. Constraints such as UNIQUE, CHECK and foreign keys are the last safety net. Only Spring Boot talks to it; the frontend never does.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ DATA -->
+    <section id="data">
+      <h2>Where the data comes from</h2>
+      <p>Data enters the database in four ways. All four go through the same Java model classes, so the same rules apply whichever way the data arrives.</p>
+
+      <div class="sources">
+        <div class="source">
+          <h3>Flyway migrations</h3>
+          <p class="when">At startup, before anything else</p>
+          <p>Creates the empty tables. <code>V1__create_schema.sql</code> makes 9 tables and 9 sequences, and <code>V2__drop_unused_columns.sql</code> removes 3 columns we didn't need. Hibernate then only <em>validates</em> that the Java classes match (<code>ddl-auto=validate</code>); it never changes tables.</p>
+        </div>
+        <div class="source">
+          <h3>Demo seeder</h3>
+          <p class="when">At startup, only on an empty database</p>
+          <p><code>seed/DemoDataSeeder.java</code> creates 6 demo accounts and 5 courses with 31 lessons (YouTube links and reading texts from <code>resources/seed/readings/*.md</code>). It also adds assignments, enrollments, progress, submissions and Arjun's certificate. If any user exists, it does nothing.</p>
+        </div>
+        <div class="source">
+          <h3>People using the app</h3>
+          <p class="when">Every day</p>
+          <p>Students register, enroll, finish lessons and submit answers. Instructors build courses and grade. Admins create accounts and set passwords. Each action is one REST call that ends in a service method.</p>
+        </div>
+        <div class="source">
+          <h3>Excel import</h3>
+          <p class="when">Admin → "Import from Excel"</p>
+          <p><code>importer/ExcelImporter.java</code> reads 7 sheets with Apache POI and checks every row without touching the database. <code>ImportService</code> then saves all valid rows in one transaction, in JDBC batches of 500. Imported accounts have no password until an admin activates them.</p>
+        </div>
+      </div>
+
+      <h3>How data travels back to the screen</h3>
+      <div class="pipeline" aria-label="Data path from database to screen">
+        <span>PostgreSQL row</span><i>→</i>
+        <span>Entity or SQL result</span><i>→</i>
+        <span>DTO record</span><i>→</i>
+        <span>JSON</span><i>→</i>
+        <span>TypeScript type</span><i>→</i>
+        <span>React page</span>
+      </div>
+      <p>Controllers never return entities. They return small <code>record</code> DTOs from <code>web/dto</code> or <code>query/</code>, so the password hash and internal fields never leave the server. The frontend mirrors these records as TypeScript types in <code>frontend/lib/types.ts</code>.</p>
+      <p>The database connection comes from <code>backend/.env</code>: <code>DB_URL</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>. Spring Boot reads it at startup through <code>spring.config.import</code>. The file is git-ignored.</p>
+
+      <h3>The nine tables</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Holds</th><th>Written by</th><th>Read by</th></tr></thead>
+          <tbody>
+            <tr><td><code>users</code></td><td>Students, instructors and admins in one table; the <code>role</code> column says which</td><td>AuthService.registerStudent, AdminService, ImportService</td><td>Login, AdminQueries (user search)</td></tr>
+            <tr><td><code>course</code></td><td>Title, category, dates, pass mark, instructor</td><td>InstructorService, ImportService</td><td>CatalogQueries (catalog), CourseService.detail</td></tr>
+            <tr><td><code>module</code></td><td>Sections of a course, in order</td><td>InstructorService (via Course.addModule)</td><td>CourseService.detail</td></tr>
+            <tr><td><code>lesson</code></td><td>Video or text lessons in one table; <code>lesson_type</code> says which</td><td>InstructorService (via CourseModule.addLesson)</td><td>CourseService.detail, progress queries</td></tr>
+            <tr><td><code>assignment</code></td><td>Task, deadline, max points</td><td>InstructorService (via Course.addAssignment)</td><td>CourseService.detail, gradebook</td></tr>
+            <tr><td><code>enrollment</code></td><td>Student ↔ course, status ACTIVE / COMPLETED / DROPPED</td><td>StudentService.enroll / drop, CertificateService</td><td>ProgressQueries, CatalogQueries (counts)</td></tr>
+            <tr><td><code>lesson_progress</code></td><td>"Student finished lesson", one row per pair</td><td>StudentService.completeLesson</td><td>ProgressQueries</td></tr>
+            <tr><td><code>submission</code></td><td>Answer, late flag, grade, feedback</td><td>StudentService.submit, InstructorService.grade</td><td>InstructorQueries.gradebook, ProgressQueries</td></tr>
+            <tr><td><code>certificate</code></td><td>Verification code per completed enrollment</td><td>CertificateService.checkAndIssue</td><td>My certificates, public /verify page</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ WALKTHROUGH -->
+    <section id="walkthrough">
+      <h2>One click, end to end</h2>
+      <p>The demo moment: Mia has finished 8 of 9 Java lessons and clicks <strong>"I've finished this lesson"</strong> on the last one. Every other feature follows the same path; only the service method changes.</p>
+
+      <ol class="steps">
+        <li>
+          <span class="where">frontend/app/learn/[id]/page.tsx</span>
+          <strong>The button calls the API</strong>
+          <p><code>complete(lesson)</code> runs <code>api.post("/student/lessons/{id}/complete")</code>.</p>
+        </li>
+        <li>
+          <span class="where">frontend/lib/api.ts → next.config.mjs</span>
+          <strong>The request leaves the browser</strong>
+          <p><code>fetch("/api/student/lessons/…/complete")</code> sends the httpOnly <code>ELEARNING_SESSION</code> cookie. Next.js forwards the request to <code>localhost:8080</code>.</p>
+        </li>
+        <li>
+          <span class="where">security/SecurityConfig.java</span>
+          <strong>Spring Security checks the role</strong>
+          <p>It finds the session, loads Mia's <code>AppUserDetails</code> (id, email, role) and checks the rule <code>/api/student/** → hasRole("STUDENT")</code>.</p>
+          <p class="fail">Not logged in → <span class="status s401">401</span> · logged in as instructor → <span class="status s403">403</span></p>
+        </li>
+        <li>
+          <span class="where">web/StudentController.java</span>
+          <strong>The controller hands over</strong>
+          <p><code>@PostMapping("/lessons/{lessonId}/complete")</code> calls <code>studentService.completeLesson(lessonId)</code>.</p>
+        </li>
+        <li>
+          <span class="where">service/StudentService.java · completeLesson</span>
+          <strong>The service checks the business rules</strong>
+          <p>It loads the student through <code>CurrentUser</code> and the lesson. Then <code>requireEnrolled</code> checks that Mia is enrolled and hasn't dropped the course.</p>
+          <p class="fail">Unknown lesson → <span class="status s404">404</span> · not enrolled or dropped → <span class="status s403">403</span></p>
+        </li>
+        <li>
+          <span class="where">model/LessonProgress.java · repository/LessonProgressRepository</span>
+          <strong>Progress is saved, once</strong>
+          <p>If no progress row exists yet, it saves a new <code>LessonProgress</code> and flushes, so the next SQL query sees it. Clicking twice does nothing new, and the UNIQUE (student, lesson) constraint backs this up.</p>
+        </li>
+        <li>
+          <span class="where">service/CertificateService.java · checkAndIssue</span>
+          <strong>The certificate rule is checked</strong>
+          <p><code>ProgressQueries.completionStatus</code> runs one SQL query with four counts: lessons, lessons done, assignments, assignments passed. The result becomes a <code>CompletionStatus</code> record whose <code>isComplete()</code> holds the rule in plain Java.</p>
+        </li>
+        <li>
+          <span class="where">model/Enrollment.java · model/Certificate.java</span>
+          <strong>Complete? Then issue</strong>
+          <p>If the course is complete and no certificate exists yet, it calls <code>enrollment.complete()</code> and <code>Certificate.issueFor(...)</code>, which creates a random code such as <code>CERT-K7QM-…</code>. Mia's assignment 2 is still ungraded, so in the demo nothing is issued yet.</p>
+        </li>
+        <li>
+          <span class="where">@Transactional → JSON → page</span>
+          <strong>Commit and reply</strong>
+          <p>The transaction commits and the <code>ProgressResult</code> record is returned as JSON. The page updates the progress bar and shows the celebration banner if <code>certificateIssuedNow</code> is true.</p>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <p><strong>Why the certificate appears later in the demo.</strong> <code>checkAndIssue</code> also runs after every grade (<code>InstructorService.grade</code>). When Laura grades assignment 2 with 80 points, the same rule passes and the certificate is issued at that moment.</p>
+      </div>
+
+      <h3>The same path when something is wrong: grading 150 points</h3>
+      <ol class="steps">
+        <li><span class="where">web/dto/CourseDtos.java · GradeRequest</span><strong>The format check passes</strong><p><code>@NotNull @Min(0) Integer points</code>: 150 is a valid number, so it gets through.</p></li>
+        <li><span class="where">service/InstructorService.java · grade</span><strong>Ownership passes</strong><p><code>requireOwner(course)</code> confirms that Laura teaches this course.</p></li>
+        <li><span class="where">model/Submission.java · grade</span><strong>The model refuses</strong><p><code>points &gt; assignment.getMaxPoints()</code> → <code>throw new ValidationException("Grade must be between 0 and 100")</code>. Nothing is saved because the transaction rolls back.</p></li>
+        <li><span class="where">exception/GlobalExceptionHandler.java</span><strong>The exception becomes JSON</strong><p><code>ValidationException</code> carries status 400, and the handler builds <code>{"status":400,"message":"Grade must be between 0 and 100",…}</code>.</p></li>
+        <li><span class="where">frontend/lib/api.ts</span><strong>The page shows the message</strong><p><code>request()</code> sees a non-2xx status and throws an <code>ApiError</code>. <code>errorText(e)</code> then puts the message in the form's alert.</p></li>
+      </ol>
+    </section>
+
+    <!-- ============================================================ LOGIN -->
+    <section id="login">
+      <h2>Login and sessions</h2>
+      <ol class="steps">
+        <li><span class="where">frontend/app/login/page.tsx → components/AuthProvider.tsx</span><strong>Send email and password</strong><p><code>login()</code> posts to <code>/api/auth/login</code>. <code>LoginRequest</code> checks for a valid email and a non-empty password.</p></li>
+        <li><span class="where">web/AuthController.java · security/AppUserDetailsService.java</span><strong>Spring checks the password</strong><p>The <code>AuthenticationManager</code> loads the user by email and compares the password with the stored <strong>BCrypt</strong> hash (cost 10, salted). Imported accounts without a password are "disabled" and cannot log in.</p><p class="fail">Wrong password → <span class="status s401">401</span> "Invalid email or password" · not activated → <span class="status s401">401</span></p></li>
+        <li><span class="where">AuthController.login</span><strong>A fresh session starts</strong><p>The old session is invalidated (protection against session fixation). The security context is saved in a new HTTP session, and the browser gets the cookie <code>ELEARNING_SESSION</code>: httpOnly, SameSite=Strict. The session ends after 8 hours without activity, or on logout.</p></li>
+        <li><span class="where">AuthProvider.tsx · homeFor()</span><strong>Go to the right home</strong><p>The response is a <code>UserDto</code> without the password hash. Students go to <code>/my-courses</code>, instructors to <code>/instructor</code> and admins to <code>/admin</code>. On every page load, <code>GET /api/auth/me</code> restores the user.</p></li>
+      </ol>
+      <p><strong>Why CSRF protection is off:</strong> the cookie is SameSite=Strict and the frontend calls the API on the same origin, so other websites cannot send requests with it. The reason is written in <code>SecurityConfig.java</code>.</p>
+      <p><strong>Self-registration</strong> (<code>/api/auth/register</code>) always creates a <code>Student</code>. Only an admin can create instructors and admins.</p>
+    </section>
+
+    <!-- ============================================================ CHECKS -->
+    <section id="checks">
+      <h2>Every check, layer by layer</h2>
+      <p>Data is checked several times, from the outside in. The outer checks give quick, friendly feedback; the inner ones can't be skipped by any screen, script or import.</p>
+
+      <div class="check-layer">
+        <h3>1 · Frontend <span class="tag">convenience only</span></h3>
+        <p>Makes the app pleasant to use. It is not security: anyone can call the API directly, so the backend repeats every rule.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Check</th><th>Where</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Page needs login and the right role</td><td class="file"><code>components/RequireRole.tsx</code></td><td>Redirect to <code>/login?next=…</code>, or "This page is only for … accounts"</td></tr>
+            <tr><td>Required fields, input types, number ranges in forms</td><td class="file">form pages</td><td>Browser highlights the field</td></tr>
+            <tr><td>Any backend error is shown as text</td><td class="file"><code>lib/api.ts</code> · <code>errorText</code></td><td>Message plus field details in an alert</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>2 · Spring Security <span class="tag">who may call what</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Check</th><th>Where</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/student/**</code> only STUDENT, <code>/api/instructor/**</code> only INSTRUCTOR, <code>/api/admin/**</code> only ADMIN</td><td class="file"><code>SecurityConfig</code></td><td><span class="status s403">403</span> "Your role is not allowed to do this"</td></tr>
+            <tr><td>Everything else, except login, register and the public course and verify pages, needs a login</td><td class="file"><code>SecurityConfig</code></td><td><span class="status s401">401</span> "Please log in first"</td></tr>
+            <tr><td>Password matches the BCrypt hash</td><td class="file"><code>AppUserDetailsService</code></td><td><span class="status s401">401</span> "Invalid email or password"</td></tr>
+            <tr><td>Account is activated (has a password)</td><td class="file"><code>AppUserDetails.isEnabled</code></td><td><span class="status s401">401</span> "…not activated yet"</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>3 · Request format <span class="tag">Bean Validation on DTO records</span></h3>
+        <p><code>@Valid</code> in the controllers checks annotations on the request records in <code>web/dto/*.java</code>. All failures together give <span class="status s400">400</span> "Some fields are invalid" with one line per field.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Request</th><th>Rules</th></tr></thead>
+          <tbody>
+            <tr><td>Register / create user</td><td>Names not blank, max 100 · valid email · password 8–72 characters (72 is BCrypt's limit) · date of birth in the past</td></tr>
+            <tr><td>Course</td><td>Title max 200 · category max 80 · start and end date required · pass mark 1–100</td></tr>
+            <tr><td>Lesson</td><td>Type VIDEO or TEXT · duration 1–600 minutes · content not blank</td></tr>
+            <tr><td>Assignment</td><td>Deadline required · max points 1–1000</td></tr>
+            <tr><td>Submission</td><td>Answer not blank, max 20,000 characters</td></tr>
+            <tr><td>Grade</td><td>Points required and ≥ 0 (the upper limit depends on the assignment, so the model checks it)</td></tr>
+            <tr><td>Broken JSON or wrong types</td><td><span class="status s400">400</span> "Request could not be read: check the field formats"</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>4 · Business rules <span class="tag">services</span></h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Rule</th><th>Where</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Record exists (course, lesson, assignment, submission, user)</td><td class="file">every service</td><td><span class="status s404">404</span> "Course 12 not found"</td></tr>
+            <tr><td>Cannot enroll in a course that has ended</td><td class="file"><code>StudentService.enroll</code></td><td><span class="status s400">400</span> "This course ended on … enrollment is closed"</td></tr>
+            <tr><td>Cannot enroll twice (a dropped enrollment is reactivated instead)</td><td class="file"><code>StudentService.enroll</code></td><td><span class="status s409">409</span> "You are already enrolled"</td></tr>
+            <tr><td>Must be enrolled (and not dropped) to finish lessons or submit</td><td class="file"><code>StudentService.requireEnrolled</code></td><td><span class="status s403">403</span> "Enroll in the course first"</td></tr>
+            <tr><td>Instructors may only change or view the gradebook of their own courses</td><td class="file"><code>InstructorService.requireOwner</code></td><td><span class="status s403">403</span> "You can only change your own courses"</td></tr>
+            <tr><td>A course with enrolled students cannot be deleted</td><td class="file"><code>InstructorService.deleteCourse</code></td><td><span class="status s409">409</span></td></tr>
+            <tr><td>A lesson's type cannot change from video to text</td><td class="file"><code>InstructorService.updateLesson</code></td><td><span class="status s400">400</span></td></tr>
+            <tr><td>Email must be unused (register, create user)</td><td class="file"><code>AuthService</code>, <code>AdminService</code></td><td><span class="status s409">409</span> "An account with this email already exists"</td></tr>
+            <tr><td>An admin cannot delete their own account, or an instructor who still teaches</td><td class="file"><code>AdminService.deleteUser</code></td><td><span class="status s400">400</span> / <span class="status s409">409</span></td></tr>
+            <tr><td>Page size capped at 100; sort only from a fixed list</td><td class="file"><code>CourseService</code>, <code>CatalogQueries</code></td><td>Silently corrected</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>5 · Domain model <span class="tag">rules inside the objects</span></h3>
+        <p>These run in constructors and methods, so they apply to every path: the UI, the Excel import and the seeder. A rule here can't be forgotten. All give <span class="status s400">400</span>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Rule</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td>Text not empty, trimmed, within its maximum length; email matches a pattern and is stored in lower case</td><td class="file"><code>common/Validate.java</code></td></tr>
+            <tr><td>Course end date not before start date</td><td class="file"><code>Course.update</code> → <code>Validate.dateRange</code></td></tr>
+            <tr><td>Changing course dates is refused if an assignment deadline would fall outside them (old dates are restored)</td><td class="file"><code>Course.update</code></td></tr>
+            <tr><td>Assignment deadline must be inside the course period (dates in Europe/Berlin time)</td><td class="file"><code>Course.requireDeadlineInsideCourse</code></td></tr>
+            <tr><td>Grade 0 … max points; there is no <code>setGrade()</code></td><td class="file"><code>Submission.grade</code></td></tr>
+            <tr><td>A graded answer can't be changed; a late answer is flagged automatically</td><td class="file"><code>Submission.resubmit</code>, <code>setContent</code></td></tr>
+            <tr><td>Status changes: a dropped enrollment can't be completed, a completed one can't be dropped</td><td class="file"><code>Enrollment.complete / drop / reactivate</code></td></tr>
+            <tr><td>Video lesson needs an http(s) URL with a host; text lesson needs at least 20 characters</td><td class="file"><code>VideoLesson</code> / <code>TextLesson.validateContent</code></td></tr>
+            <tr><td>Durations 1–600, pass mark 1–100, max points 1–1000</td><td class="file"><code>Validate.range</code></td></tr>
+            <tr><td>Passed means grade ≥ max points × pass mark %, rounded up</td><td class="file"><code>Assignment.getPassPoints</code>, <code>Submission.isPassed</code></td></tr>
+            <tr><td>Certificate only if the course has content, every lesson is done and every assignment is passed; one per enrollment</td><td class="file"><code>CompletionStatus.isComplete</code>, <code>CertificateService</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>6 · Database <span class="tag">last safety net</span></h3>
+        <p>Catches anything that slips past Java, for example two clicks arriving at the same moment. A violation becomes <span class="status s409">409</span> "This change conflicts with existing data".</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Constraint</th><th>Protects against</th></tr></thead>
+          <tbody>
+            <tr><td><code>UNIQUE (email)</code></td><td>Two accounts with one email</td></tr>
+            <tr><td><code>UNIQUE (student_id, course_id)</code> on enrollment</td><td>Double enrollment</td></tr>
+            <tr><td><code>UNIQUE (student_id, lesson_id)</code> on lesson_progress</td><td>A lesson counted twice</td></tr>
+            <tr><td><code>UNIQUE (assignment_id, student_id)</code> on submission</td><td>Two answers to one assignment</td></tr>
+            <tr><td><code>UNIQUE</code> enrollment_id and verification_code on certificate</td><td>Two certificates, or two certificates with the same code</td></tr>
+            <tr><td><code>CHECK</code>: end_date ≥ start_date, pass mark 1–100, duration &gt; 0, max points &gt; 0, grade ≥ 0, valid role, lesson type and status values, video lesson has a URL</td><td>Impossible values</td></tr>
+            <tr><td>Foreign keys with <code>ON DELETE CASCADE</code></td><td>Orphan rows (for example lessons of a deleted course)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="check-layer">
+        <h3>Excel import <span class="tag">per row, before anything is saved</span></h3>
+        <p><code>ExcelImporter</code> checks each row and reports bad ones with sheet, row number and reason; the valid rows are imported. Checks include:</p>
+        <ul>
+          <li>required columns present</li>
+          <li>fields not empty and not too long</li>
+          <li>no duplicate ref</li>
+          <li>valid email that doesn't already exist</li>
+          <li>whole numbers in range</li>
+          <li>type is VIDEO or TEXT</li>
+          <li>dates in <code>yyyy-MM-dd</code></li>
+          <li>date of birth in the past</li>
+          <li>end date not before start date</li>
+          <li>deadline inside the course dates</li>
+          <li>no double enrollment</li>
+          <li>rows that point to an unknown or rejected row are rejected too</li>
+        </ul>
+      </div>
+
+      <div class="check-layer">
+        <h3>SQL injection <span class="tag">hand-written SQL stays safe</span></h3>
+        <p>All user input goes into named parameters (<code>:q</code>, <code>:studentId</code>), never into the SQL string. <code>ORDER BY</code> can't be a parameter, so it is picked from a fixed map (<code>CatalogQueries.SORTS</code>). Search text has <code>%</code> and <code>_</code> escaped (<code>SqlRows.likePattern</code>).</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ ERRORS -->
+    <section id="errors">
+      <h2>Errors as JSON</h2>
+      <p>Our own errors extend one abstract class, <code>AppException</code>. Each subclass says which HTTP status it means, so <code>GlobalExceptionHandler</code> needs only one method for all of them.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Exception</th><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>ValidationException</code></td><td><span class="status s400">400</span></td><td>The data breaks a rule</td></tr>
+          <tr><td><code>ForbiddenException</code></td><td><span class="status s403">403</span></td><td>Logged in, but not allowed (not your course, not enrolled)</td></tr>
+          <tr><td><code>NotFoundException</code></td><td><span class="status s404">404</span></td><td>The id doesn't exist</td></tr>
+          <tr><td><code>ConflictException</code></td><td><span class="status s409">409</span></td><td>Clashes with existing data (duplicate email, course still has students)</td></tr>
+          <tr><td>Bean Validation, bad JSON</td><td><span class="status s400">400</span></td><td>Request format wrong; details list each field</td></tr>
+          <tr><td>Bad login, disabled account</td><td><span class="status s401">401</span></td><td>Wrong password, or not activated</td></tr>
+          <tr><td>Database constraint</td><td><span class="status s409">409</span></td><td>Safety net caught something</td></tr>
+          <tr><td>Upload over 25 MB</td><td><span class="status s400">413</span></td><td>Excel file too large</td></tr>
+        </tbody>
+      </table></div>
+      <p>Every error, including the 401 and 403 from Spring Security, has the same shape, so the frontend always has a readable message:</p>
+<pre><code>{ "timestamp": "…", "status": 400, "error": "Bad Request",
+  "message": "Grade must be between 0 and 100", "details": [] }</code></pre>
+    </section>
+
+    <!-- ============================================================ OOP -->
+    <section id="oop">
+      <h2>OOP techniques</h2>
+      <p>Two inheritance trees, composition for the course structure, and encapsulated rules in the model. The diagram shows the main classes; arrows with a hollow triangle mean "is a", and filled diamonds mean "is made of".</p>
+
+      <div class="diagram">
+<pre class="mermaid">
+classDiagram
+  class User {
+    &lt;&lt;abstract&gt;&gt;
+    -passwordHash
+    +getRole() Role
+    +rename()
+    +changeEmail()
+  }
+  User &lt;|-- Student
+  User &lt;|-- Instructor
+  User &lt;|-- Admin
+  class Lesson {
+    &lt;&lt;abstract&gt;&gt;
+    +getType()
+    +getMainContent()
+    +validateContent()
+    +changeContent()
+  }
+  Lesson &lt;|-- VideoLesson
+  Lesson &lt;|-- TextLesson
+  Course *-- CourseModule : modules
+  CourseModule *-- Lesson : lessons
+  Course *-- Assignment : assignments
+  Course --&gt; Instructor : taught by
+  Enrollment --&gt; Student
+  Enrollment --&gt; Course
+  Submission --&gt; Assignment
+  Submission --&gt; Student
+  Certificate --&gt; Enrollment
+</pre>
+      </div>
+
+      <div class="oop">
+        <h3>Inheritance</h3>
+        <p class="files"><code>model/User.java</code> → <code>Student</code>, <code>Instructor</code>, <code>Admin</code> · <code>model/Lesson.java</code> → <code>VideoLesson</code>, <code>TextLesson</code> · <code>exception/AppException.java</code> → 4 subclasses</p>
+        <p>Shared fields and methods (id, name, email, password handling) are written once in <code>User</code>. Each subclass adds only what is specific to it, such as a student's date of birth or an instructor's department. In the database this is <strong>single-table inheritance</strong>: one <code>users</code> table, and the <code>role</code> column tells Hibernate which class to create.</p>
+<pre><code>@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "role")
+public abstract class User { … }
+
+@Entity @DiscriminatorValue("STUDENT")
+public class Student extends User {
+    @Override
+    public Role getRole() { return Role.STUDENT; }
+}</code></pre>
+      </div>
+
+      <div class="oop">
+        <h3>Abstraction</h3>
+        <p class="files">Abstract classes <code>User</code>, <code>Lesson</code>, <code>AppException</code> · interfaces <code>algorithms/StudentSearch.java</code>, <code>algorithms/Sorter.java</code></p>
+        <p>An abstract class says <em>what</em> every subclass must be able to do without saying <em>how</em>. You can't create a plain <code>User</code> or <code>Lesson</code>, only a concrete kind. The interfaces define one contract for several algorithms:</p>
+<pre><code>public interface StudentSearch {
+    String name();
+    String complexity();
+    StudentRecord findByEmail(String email);
+}
+<span class="c">// LinearSearch O(n), BinarySearch O(log n), HashIndexSearch O(1)</span></code></pre>
+        <p>We also implement framework interfaces: <code>AppUserDetails implements UserDetails</code>, <code>AppUserDetailsService implements UserDetailsService</code>, and <code>DemoDataSeeder implements ApplicationRunner</code>.</p>
+      </div>
+
+      <div class="oop">
+        <h3>Polymorphism</h3>
+        <p class="files"><code>CourseModule.addLesson</code> · <code>InstructorService.updateLesson</code> · <code>GlobalExceptionHandler</code> · <code>BenchmarkService</code></p>
+        <p>The same method call does different things depending on the real object, so the code needs no <code>if (type == VIDEO)</code> chains:</p>
+<pre><code><span class="c">// CourseModule.addLesson works for any kind of lesson</span>
+lesson.attachTo(this, lessons.size() + 1);
+lesson.validateContent();  <span class="c">// VideoLesson: URL check · TextLesson: at least 20 characters</span>
+
+<span class="c">// one handler for every application error</span>
+@ExceptionHandler(AppException.class)
+public ResponseEntity&lt;ApiError&gt; handleApp(AppException ex) {
+    return build(ex.getStatus(), ex.getMessage(), List.of());  <span class="c">// 400, 403, 404 or 409</span>
+}</code></pre>
+        <p>The benchmark loop calls <code>findByEmail()</code> on each <code>StudentSearch</code> without knowing which algorithm it is, so the comparison is fair. Adding a new algorithm only takes a new class.</p>
+      </div>
+
+      <div class="oop">
+        <h3>Encapsulation</h3>
+        <p class="files"><code>model/Submission.java</code> · <code>model/Enrollment.java</code> · <code>model/User.java</code> · <code>model/Course.java</code></p>
+        <ul>
+          <li>All fields are <code>private</code>, and state changes only through methods that check the rules.</li>
+          <li><code>Submission</code> has no <code>setGrade()</code>. The only way in is <code>grade(points, feedback)</code>, which enforces 0 … max points.</li>
+          <li><code>Enrollment</code> has no <code>setStatus()</code>, only <code>complete()</code>, <code>drop()</code> and <code>reactivate()</code>, so illegal transitions can't happen.</li>
+          <li><code>User</code> stores only the BCrypt hash, never the password.</li>
+          <li><code>Course.getModules()</code> returns an <code>unmodifiableList</code>, so modules can only be added through <code>addModule()</code>. <code>attachTo()</code> and <code>setOrderIndex()</code> are package-private, so only the model package can call them.</li>
+        </ul>
+<pre><code>public void grade(int points, String feedback) {
+    if (points &lt; 0 || points &gt; assignment.getMaxPoints()) {
+        throw new ValidationException("Grade must be between 0 and " + assignment.getMaxPoints());
+    }
+    this.grade = points;
+    this.feedback = Validate.optionalText(feedback, "Feedback", 5000);
+}</code></pre>
+      </div>
+
+      <div class="oop">
+        <h3>Composition</h3>
+        <p class="files"><code>Course</code> has <code>CourseModule</code>s and <code>Assignment</code>s · <code>CourseModule</code> has <code>Lesson</code>s</p>
+        <p>A module is <em>part of</em> a course, not a <em>kind of</em> course, so composition is used instead of inheritance. The parent owns its parts: with <code>cascade = ALL</code> and <code>orphanRemoval</code>, deleting a course deletes its modules, lessons and assignments. Parts are created through the parent (<code>course.addModule()</code>, <code>module.addLesson()</code>), which sets the order and runs the checks.</p>
+<pre><code>@OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+@OrderBy("orderIndex ASC")
+private List&lt;CourseModule&gt; modules = new ArrayList&lt;&gt;();</code></pre>
+      </div>
+
+      <div class="oop">
+        <h3>Factory methods</h3>
+        <p class="files"><code>Certificate.issueFor</code> · <code>InstructorService.createLesson</code> · <code>AdminService.createUser</code> · <code>ImportService</code></p>
+        <p>The certificate constructor is <code>private</code>. The only way to make one is <code>issueFor()</code>, which always creates a random, hard-to-guess code with <code>SecureRandom</code>. In the services, a <code>switch</code> on the request type decides which subclass to create:</p>
+<pre><code>return switch (r.type()) {
+    case VIDEO -&gt; new VideoLesson(r.title(), r.durationMin(), r.content());
+    case TEXT  -&gt; new TextLesson(r.title(), r.durationMin(), r.content());
+};</code></pre>
+      </div>
+
+      <div class="oop">
+        <h3>More techniques worth naming</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Technique</th><th>Where</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Generics</td><td><code>Sorter&lt;T&gt;</code>, <code>PageResult&lt;T&gt;</code>, <code>Validate.notNull&lt;T&gt;</code>, <code>&lt;T extends Lesson&gt; T addLesson(T)</code></td><td>One piece of code for many types, still type-safe</td></tr>
+            <tr><td>Records (immutable value objects)</td><td>All DTOs, <code>CompletionStatus</code>, <code>CourseSummary</code>, <code>ApiError</code></td><td>Data that can't be changed after creation; <code>CompletionStatus.isComplete()</code> keeps the rule with the data</td></tr>
+            <tr><td>Enums</td><td><code>Role</code>, <code>LessonType</code>, <code>EnrollmentStatus</code></td><td>Only valid values exist; stored as text in the database</td></tr>
+            <tr><td>Dependency injection</td><td>Every service and controller constructor</td><td>Classes get their helpers from Spring instead of creating them, so they stay loosely coupled</td></tr>
+            <tr><td>Utility classes</td><td><code>Validate</code>, <code>AppTime</code> (final, private constructor)</td><td>Shared static helpers that can't be instantiated</td></tr>
+            <tr><td>Immutable class</td><td><code>AppUserDetails</code> (final class, final fields)</td><td>Safe to keep in the HTTP session</td></tr>
+            <tr><td>Exception hierarchy</td><td><code>AppException</code> and subclasses</td><td>One handler, consistent errors</td></tr>
+          </tbody>
+        </table></div>
+        <p>The rules are proven by unit tests: <code>DomainRulesTest</code> (12 tests on grades, deadlines, enrollment status and the certificate rule), <code>AlgorithmsTest</code> and <code>ExcelImporterTest</code>, 18 tests in total.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ QUESTIONS -->
+    <section id="questions">
+      <h2>Likely questions in the presentation</h2>
+      <dl class="qa">
+        <dt>Why are the rules in the model classes and not in the controller?</dt>
+        <dd>Every way into the system (screens, Excel import, demo seeder) creates the same objects, so a rule inside <code>Submission</code> or <code>Course</code> can't be skipped. The controller only translates HTTP.</dd>
+
+        <dt>Why check in Java and in the database?</dt>
+        <dd>Java gives clear messages such as "Deadline must be between…". The database constraints catch what Java can't see, for example two identical requests at the same moment. They are the safety net, not the main check.</dd>
+
+        <dt>Why JPA and hand-written SQL?</dt>
+        <dd>JPA is quick for loading and saving one object. Lists with counts across 4–5 tables (catalog, "my courses", gradebook, certificate eligibility) are written as SQL joins in <code>query/</code>, so we control exactly what runs and can explain it.</dd>
+
+        <dt>How is the certificate issued automatically?</dt>
+        <dd><code>CertificateService.checkAndIssue</code> runs after every completed lesson and every grade. It counts lessons, completed lessons, assignments and passed assignments in one query, and issues the certificate the first time all of them match.</dd>
+
+        <dt>How are passwords stored?</dt>
+        <dd>Only as BCrypt hashes, salted and deliberately slow. The plain password exists only during the login or register request and is never logged or returned.</dd>
+
+        <dt>How does the import handle 10,000 students quickly?</dt>
+        <dd>Rows are checked in memory first, then saved in one transaction. The id sequences step by 50, so Hibernate assigns ids itself and sends inserts in batches of 500 instead of one round trip per row.</dd>
+
+        <dt>Why does an instructor get 403 on another instructor's course even though the URL is allowed?</dt>
+        <dd>Spring Security checks the role (is this an instructor?). The service then checks ownership (is this <em>your</em> course?). These are two separate layers.</dd>
+      </dl>
+    </section>
+
+    <footer>
+      Written from the code on branch <code>springboot-nextjs</code> (commit 26633b4). The page itself is <code>docs/how-it-works.html</code>, next to <code>architecture.md</code> and <code>requirements-checklist.md</code>.
+    </footer>
+  </main>
+</div>
