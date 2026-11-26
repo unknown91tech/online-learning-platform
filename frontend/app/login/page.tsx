@@ -8,6 +8,9 @@ import { ErrorAlert } from "@/components/ui";
 import { errorText } from "@/lib/api";
 
 // Local demo accounts (see README). The password is not shown here.
+// Only listed when running locally (`npm run dev`): on the public site this list would point every
+// visitor to the admin account.
+const SHOW_DEMO_ACCOUNTS = process.env.NODE_ENV === "development";
 const DEMO_ACCOUNTS = [
   { email: "student@elearning.test", who: "Mia, student" },
   { email: "student2@elearning.test", who: "Arjun, student" },
@@ -87,16 +90,18 @@ function LoginForm() {
           New here? <Link href="/register">Create a student account</Link>
         </p>
 
-        <div className="demo-accounts">
-          <div className="text-secondary mb-2">Trying it out? Click an account to fill in the email:</div>
-          {DEMO_ACCOUNTS.map((a) => (
-            <button type="button" key={a.email} onClick={() => setEmail(a.email)}>
-              <span>{a.email}</span>
-              <span>{a.who}</span>
-            </button>
-          ))}
-          <div className="text-secondary mt-2">The password is in the project README.</div>
-        </div>
+        {SHOW_DEMO_ACCOUNTS && (
+          <div className="demo-accounts">
+            <div className="text-secondary mb-2">Trying it out? Click an account to fill in the email:</div>
+            {DEMO_ACCOUNTS.map((a) => (
+              <button type="button" key={a.email} onClick={() => setEmail(a.email)}>
+                <span>{a.email}</span>
+                <span>{a.who}</span>
+              </button>
+            ))}
+            <div className="text-secondary mt-2">The password is in the project README.</div>
+          </div>
+        )}
       </div>
     </div>
   );
