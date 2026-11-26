@@ -1,6 +1,7 @@
 package com.elearning.web;
 
 import com.elearning.security.AppUserDetails;
+import com.elearning.security.LoginAttempts;
 import com.elearning.service.AuthService;
 import com.elearning.web.dto.AuthDtos.LoginRequest;
 import com.elearning.web.dto.AuthDtos.RegisterRequest;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -37,12 +39,15 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final AuthService authService;
+    private final LoginAttempts loginAttempts;
 
     public AuthController(AuthenticationManager authenticationManager,
-                          SecurityContextRepository securityContextRepository, AuthService authService) {
+                          SecurityContextRepository securityContextRepository, AuthService authService,
+                          LoginAttempts loginAttempts) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.authService = authService;
+        this.loginAttempts = loginAttempts;
     }
 
     @PostMapping("/register")
@@ -54,8 +59,17 @@ public class AuthController {
     @PostMapping("/login")
     public UserDto login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest,
                          HttpServletResponse httpResponse) {
-        Authentication auth = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(request.email().trim(), request.password()));
+        String email = request.email().trim();
+        loginAttempts.checkAllowed(email);   // 429 after too many wrong passwords (brute-force protection)
+        Authentication auth;
+        try {
+            auth = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, request.password()));
+        } catch (AuthenticationException e) {
+            loginAttempts.recordFailure(email);
+            throw e;
+        }
+        loginAttempts.recordSuccess(email);
 
         // new session id after login (protects against session fixation)
         HttpSession old = httpRequest.getSession(false);

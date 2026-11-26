@@ -51,15 +51,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Request could not be read: check the field formats", List.of());
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ApiError> handleBadLogin(BadCredentialsException ex) {
+    /**
+     * Wrong password, unknown email and imported (not yet activated) accounts all get the same answer,
+     * so nobody can find out which emails have an account by trying to log in.
+     */
+    @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
+    public ResponseEntity<ApiError> handleBadLogin(Exception ex) {
         return build(HttpStatus.UNAUTHORIZED, "Invalid email or password", List.of());
-    }
-
-    @ExceptionHandler(DisabledException.class)
-    public ResponseEntity<ApiError> handleDisabled(DisabledException ex) {
-        return build(HttpStatus.UNAUTHORIZED,
-                "This account was imported and is not activated yet. Ask an admin to set a password.", List.of());
     }
 
     /** Database constraint as second safety net (UNIQUE, CHECK, foreign keys). */

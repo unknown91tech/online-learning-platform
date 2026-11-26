@@ -1,5 +1,6 @@
 package com.elearning.security;
 
+import com.elearning.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +14,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -33,6 +35,8 @@ import java.util.Map;
  *   That is why Spring's CSRF token is switched off for this JSON API.
  * - Authorization: every URL prefix is tied to a role; services additionally check ownership
  *   (e.g. an instructor may only edit their own courses).
+ * - Brute force: 5 wrong passwords for one email within 10 minutes block it (LoginAttempts, HTTP 429).
+ * - Stale sessions: a password reset or account deletion ends existing sessions (StaleSessionFilter).
  */
 @Configuration
 public class SecurityConfig {
@@ -54,8 +58,10 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository,
-                                                   ObjectMapper objectMapper) throws Exception {
+                                                   ObjectMapper objectMapper, UserRepository users) throws Exception {
         http
+                // ends sessions whose password was reset or whose account was deleted
+                .addFilterBefore(new StaleSessionFilter(users), AnonymousAuthenticationFilter.class)
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

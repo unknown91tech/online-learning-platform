@@ -141,7 +141,7 @@ td code { font-size: 0.8em; }
 td.file { white-space: nowrap; }
 
 .status { display: inline-block; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 500; padding: 0.1rem 0.45rem; border-radius: 5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.s400 { color: var(--s400); background: var(--s400-bg); }
+.s400, .s429 { color: var(--s400); background: var(--s400-bg); }
 .s401, .s403 { color: var(--s401); background: var(--s401-bg); }
 .s404 { color: var(--s404); background: var(--s404-bg); }
 .s409 { color: var(--s409); background: var(--s409-bg); }
@@ -391,8 +391,8 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
       <h2>Login and sessions</h2>
       <ol class="steps">
         <li><span class="where">frontend/app/login/page.tsx → components/AuthProvider.tsx</span><strong>Send email and password</strong><p><code>login()</code> posts to <code>/api/auth/login</code>. <code>LoginRequest</code> checks for a valid email and a non-empty password.</p></li>
-        <li><span class="where">web/AuthController.java · security/AppUserDetailsService.java</span><strong>Spring checks the password</strong><p>The <code>AuthenticationManager</code> loads the user by email and compares the password with the stored <strong>BCrypt</strong> hash (cost 10, salted). Imported accounts without a password are "disabled" and cannot log in.</p><p class="fail">Wrong password → <span class="status s401">401</span> "Invalid email or password" · not activated → <span class="status s401">401</span></p></li>
-        <li><span class="where">AuthController.login</span><strong>A fresh session starts</strong><p>The old session is invalidated (protection against session fixation). The security context is saved in a new HTTP session, and the browser gets the cookie <code>ELEARNING_SESSION</code>: httpOnly, SameSite=Strict. The session ends after 8 hours without activity, or on logout.</p></li>
+        <li><span class="where">web/AuthController.java · security/AppUserDetailsService.java</span><strong>Spring checks the password</strong><p>The <code>AuthenticationManager</code> loads the user by email and compares the password with the stored <strong>BCrypt</strong> hash (cost 10, salted). Imported accounts without a password are "disabled" and cannot log in. <code>LoginAttempts</code> counts wrong passwords per email: after 5 within 10 minutes, that email is blocked for the rest of the 10 minutes.</p><p class="fail">Wrong password, unknown email or not activated → <span class="status s401">401</span> "Invalid email or password" (the same answer, so nobody can tell which emails exist) · 6th try → <span class="status s429">429</span></p></li>
+        <li><span class="where">AuthController.login</span><strong>A fresh session starts</strong><p>The old session is invalidated (protection against session fixation). The security context is saved in a new HTTP session, and the browser gets the cookie <code>ELEARNING_SESSION</code>: httpOnly, SameSite=Strict, and Secure when the site runs over HTTPS. The session ends after 8 hours without activity, on logout, or as soon as an admin resets the password or deletes the account (<code>StaleSessionFilter</code>).</p></li>
         <li><span class="where">AuthProvider.tsx · homeFor()</span><strong>Go to the right home</strong><p>The response is a <code>UserDto</code> without the password hash. Students go to <code>/my-courses</code>, instructors to <code>/instructor</code> and admins to <code>/admin</code>. On every page load, <code>GET /api/auth/me</code> restores the user.</p></li>
       </ol>
       <p><strong>Why CSRF protection is off:</strong> the cookie is SameSite=Strict and the frontend calls the API on the same origin, so other websites cannot send requests with it. The reason is written in <code>SecurityConfig.java</code>.</p>
@@ -425,7 +425,10 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
             <tr><td><code>/api/student/**</code> only STUDENT, <code>/api/instructor/**</code> only INSTRUCTOR, <code>/api/admin/**</code> only ADMIN</td><td class="file"><code>SecurityConfig</code></td><td><span class="status s403">403</span> "Your role is not allowed to do this"</td></tr>
             <tr><td>Everything else, except login, register and the public course and verify pages, needs a login</td><td class="file"><code>SecurityConfig</code></td><td><span class="status s401">401</span> "Please log in first"</td></tr>
             <tr><td>Password matches the BCrypt hash</td><td class="file"><code>AppUserDetailsService</code></td><td><span class="status s401">401</span> "Invalid email or password"</td></tr>
-            <tr><td>Account is activated (has a password)</td><td class="file"><code>AppUserDetails.isEnabled</code></td><td><span class="status s401">401</span> "…not activated yet"</td></tr>
+            <tr><td>Account is activated (has a password)</td><td class="file"><code>AppUserDetails.isEnabled</code></td><td><span class="status s401">401</span> same message, so it doesn't reveal the account</td></tr>
+            <tr><td>At most 5 wrong passwords per email in 10 minutes (stops password guessing)</td><td class="file"><code>security/LoginAttempts.java</code></td><td><span class="status s429">429</span> "Too many failed login attempts. Try again in … minutes."</td></tr>
+            <tr><td>Session still valid: password not reset, account not deleted</td><td class="file"><code>security/StaleSessionFilter.java</code></td><td>Session ends, then <span class="status s401">401</span></td></tr>
+            <tr><td>HTTPS only when deployed: Secure cookie and HSTS header behind Railway's proxy</td><td class="file"><code>application.properties</code></td><td>Browser never sends the cookie over plain http</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -540,6 +543,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
           <tr><td><code>ForbiddenException</code></td><td><span class="status s403">403</span></td><td>Logged in, but not allowed (not your course, not enrolled)</td></tr>
           <tr><td><code>NotFoundException</code></td><td><span class="status s404">404</span></td><td>The id doesn't exist</td></tr>
           <tr><td><code>ConflictException</code></td><td><span class="status s409">409</span></td><td>Clashes with existing data (duplicate email, course still has students)</td></tr>
+          <tr><td><code>TooManyRequestsException</code></td><td><span class="status s429">429</span></td><td>Too many wrong passwords for one email</td></tr>
           <tr><td>Bean Validation, bad JSON</td><td><span class="status s400">400</span></td><td>Request format wrong; details list each field</td></tr>
           <tr><td>Bad login, disabled account</td><td><span class="status s401">401</span></td><td>Wrong password, or not activated</td></tr>
           <tr><td>Database constraint</td><td><span class="status s409">409</span></td><td>Safety net caught something</td></tr>
@@ -592,7 +596,7 @@ classDiagram
 
       <div class="oop">
         <h3>Inheritance</h3>
-        <p class="files"><code>model/User.java</code> → <code>Student</code>, <code>Instructor</code>, <code>Admin</code> · <code>model/Lesson.java</code> → <code>VideoLesson</code>, <code>TextLesson</code> · <code>exception/AppException.java</code> → 4 subclasses</p>
+        <p class="files"><code>model/User.java</code> → <code>Student</code>, <code>Instructor</code>, <code>Admin</code> · <code>model/Lesson.java</code> → <code>VideoLesson</code>, <code>TextLesson</code> · <code>exception/AppException.java</code> → 5 subclasses</p>
         <p>Shared fields and methods (id, name, email, password handling) are written once in <code>User</code>. Each subclass adds only what is specific to it, such as a student's date of birth or an instructor's department. In the database this is <strong>single-table inheritance</strong>: one <code>users</code> table, and the <code>role</code> column tells Hibernate which class to create.</p>
 <pre><code>@Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -709,6 +713,9 @@ private List&lt;CourseModule&gt; modules = new ArrayList&lt;&gt;();</code></pre>
 
         <dt>How are passwords stored?</dt>
         <dd>Only as BCrypt hashes, salted and deliberately slow. The plain password exists only during the login or register request and is never logged or returned.</dd>
+
+        <dt>What stops someone from guessing passwords?</dt>
+        <dd>After 5 wrong passwords for one email within 10 minutes, that email is blocked (HTTP 429) until the 10 minutes are over, even for the right password. We count per email, not per IP address, because in production all traffic arrives through the Vercel proxy, and blocking its IP would lock everybody out.</dd>
 
         <dt>How does the import handle 10,000 students quickly?</dt>
         <dd>Rows are checked in memory first, then saved in one transaction. The id sequences step by 50, so Hibernate assigns ids itself and sends inserts in batches of 500 instead of one round trip per row.</dd>

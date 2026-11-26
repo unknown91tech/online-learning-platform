@@ -8,8 +8,8 @@ unless noted. Use this for the report and to prepare the Q&A.
 | Requirement | Where | How to show it |
 |---|---|---|
 | Data validation (e.g. time ranges) | `common/Validate.java`, `model/Course.java` (`update`, `requireDeadlineInsideCourse`), `model/Submission.java` (`grade`), `importer/ExcelImporter.java`, Bean Validation on DTOs in `web/dto/` | grade 150 → error; deadline outside course → error; import file with errors |
-| Inheritance | `model/User.java` → `Student`, `Instructor`, `Admin`; `model/Lesson.java` → `VideoLesson`, `TextLesson`; `exception/AppException.java` → 4 subclasses | class diagram in `docs/architecture.md` |
-| Security (passwords) | `security/SecurityConfig.java` (BCrypt, roles, session cookie), `web/AuthController.java` | `users.password_hash` column contains only `$2a$...` hashes |
+| Inheritance | `model/User.java` → `Student`, `Instructor`, `Admin`; `model/Lesson.java` → `VideoLesson`, `TextLesson`; `exception/AppException.java` → 5 subclasses | class diagram in `docs/architecture.md` |
+| Security (passwords) | `security/SecurityConfig.java` (BCrypt, roles, session cookie), `web/AuthController.java`, `security/LoginAttempts.java` (5 wrong passwords → 429), `security/StaleSessionFilter.java` (password reset ends sessions) | `users.password_hash` column contains only `$2a$...` hashes |
 | Read/write database | `repository/*` (JPA), `query/*` (SQL), Flyway `resources/db/migration/V1__create_schema.sql` | every page |
 | Complex queries with joins | `query/ProgressQueries.java` (#1 my courses, #3 certificate eligibility), `query/InstructorQueries.java` (#2 gradebook, #4 course stats), `query/CatalogQueries.java` (catalog with aggregates), `query/AdminQueries.java` | show the SQL in the presentation |
 | Data model / E/R diagram | `docs/architecture.md` section 5, Flyway schema | |

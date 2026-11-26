@@ -152,7 +152,7 @@ classDiagram
 
 Other interfaces / inheritance in the code:
 
-- `AppException` (abstract) → `ValidationException` (400), `NotFoundException` (404), `ForbiddenException` (403), `ConflictException` (409)
+- `AppException` (abstract) → `ValidationException` (400), `NotFoundException` (404), `ForbiddenException` (403), `ConflictException` (409), `TooManyRequestsException` (429)
 - `StudentSearch` interface → `LinearSearch`, `BinarySearch`, `HashIndexSearch`
 - `Sorter<T>` interface → `BubbleSort`, `MergeSort`, `JavaListSort`
 
