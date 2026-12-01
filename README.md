@@ -117,6 +117,27 @@ Open http://localhost:3000. Next.js forwards `/api/*` to the backend (see `front
 browser sees one website: the login cookie works and there are no CORS problems.
 If the backend runs elsewhere, set `BACKEND_URL` before `npm run dev`.
 
+### 4. AI quiz (optional)
+
+Students can generate a 5-question practice quiz from any lesson ("Generate AI quiz" under the lesson). The backend
+sends the lesson text to an AI and keeps the answers on the server until the student submits.
+Without a key the app works normally; the quiz button then says AI isn't set up.
+
+1. Get a free key: <https://aistudio.google.com> -> **Get API key** -> **Create API key** (Google account, no card).
+2. Add to `backend/.env` (git-ignored, never commit it) and, for the deployed site, to Railway -> Variables:
+
+```
+AI_API_KEY=<your key>
+AI_MODEL=<a Gemini "flash" model name from AI Studio>
+```
+
+3. Restart the backend.
+
+Any OpenAI-compatible provider works by also setting `AI_BASE_URL` (see [.env.example](.env.example)):
+Groq `https://api.groq.com/openai/v1/`, OpenRouter `https://openrouter.ai/api/v1/`, or a local Ollama
+`http://localhost:11434/v1/` for an offline demo. Limits: 10 quizzes per student per 10 minutes; quizzes are practice
+only and are not saved.
+
 ---
 
 ## Demo accounts
@@ -167,6 +188,7 @@ the duplicate check working. Use a fresh database or a different student count.
 | POST / DELETE | `/api/student/courses/{id}/enroll` | student |
 | GET | `/api/student/courses`, `/api/student/certificates` | student |
 | POST | `/api/student/lessons/{id}/complete`, `/api/student/assignments/{id}/submission` | student |
+| POST | `/api/student/lessons/{id}/quiz` (AI practice quiz, no answers), `/api/student/quizzes/{quizId}/submit` (score + answers) | student |
 | GET / POST | `/api/instructor/courses` · PUT / DELETE `/api/instructor/courses/{id}` (DELETE archives the course instead if students are enrolled) · PUT `/api/instructor/courses/{id}/restore` | instructor |
 | POST / PUT / DELETE | `/api/instructor/courses/{id}/modules`, `/modules/{id}`, `/modules/{id}/lessons`, `/lessons/{id}`, `/courses/{id}/assignments`, `/assignments/{id}` | instructor |
 | GET | `/api/instructor/courses/{id}/gradebook?ungradedOnly=`, `/api/instructor/courses/{id}/students` | instructor |

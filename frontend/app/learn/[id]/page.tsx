@@ -8,6 +8,7 @@ import type { Assignment, CourseDetail, Lesson, ProgressResult, Submission } fro
 import { formatDateTime } from "@/lib/format";
 import { RequireRole } from "@/components/RequireRole";
 import { LessonContent } from "@/components/LessonContent";
+import { LessonQuiz } from "@/components/LessonQuiz";
 import { EmptyState, ErrorAlert, ProgressBar, Spinner } from "@/components/ui";
 import { LessonIcon } from "@/components/LessonIcon";
 
@@ -177,6 +178,7 @@ function LearnView() {
                     Next
                   </button>
                 </div>
+                <LessonQuiz key={current.id} lesson={current} />
             </article>
           ) : (
             <EmptyState title="No lessons yet">

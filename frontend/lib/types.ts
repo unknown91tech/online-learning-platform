@@ -222,3 +222,31 @@ export interface BenchmarkReport {
   sort: SortResult[];
   note: string;
 }
+
+/** AI practice quiz as the student first sees it: questions and options only, no answers. */
+export interface QuizQuestion {
+  number: number;
+  question: string;
+  options: string[];
+}
+
+export interface Quiz {
+  quizId: string;
+  lessonId: number;
+  title: string;
+  questions: QuizQuestion[];
+}
+
+/** After submitting: the right answer and an explanation for every question. */
+export interface QuizAnswer extends QuizQuestion {
+  chosenAnswer: number;
+  correctAnswer: number;
+  correct: boolean;
+  explanation: string;
+}
+
+export interface QuizResult {
+  score: number;
+  total: number;
+  questions: QuizAnswer[];
+}

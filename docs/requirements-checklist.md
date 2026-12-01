@@ -26,6 +26,7 @@ unless noted. Use this for the report and to prepare the Q&A.
 | Class model with inheritance | see above |
 | ~10,000 records | `importer/SampleDataGenerator.java`, `data/elearning-data-10000.xlsx` (10k students, 30k enrollments) |
 | Load, search, filter, sort via UI | Courses page (`/courses`), admin users table – done in SQL by the backend |
+| AI practice quiz (extra) | `ai/QuizGenerator.java` (interface), `ai/OpenAiCompatibleQuizGenerator.java`, `ai/QuizValidator.java`, `service/QuizService.java`, `service/PendingQuiz.java`, `frontend/components/LessonQuiz.tsx` |
 | Different search/sort algorithms + performance | `algorithms/` (`LinearSearch`, `BinarySearch`, `HashIndexSearch`, `BubbleSort`, `MergeSort`, `JavaListSort`), `BenchmarkService`, admin page "Performance" |
 | Optional: database, HTML UI | PostgreSQL/Supabase, Next.js |
 

@@ -135,7 +135,8 @@ public class StudentService {
         return certificateService.forStudent(currentUser.id());
     }
 
-    private void requireEnrolled(long studentId, long courseId) {
+    /** Package-private so the quiz service uses exactly the same access rule. */
+    void requireEnrolled(long studentId, long courseId) {
         Enrollment enrollment = enrollments.findByStudentIdAndCourseId(studentId, courseId)
                 .orElseThrow(() -> new ForbiddenException("Enroll in the course first"));
         if (enrollment.getStatus() == EnrollmentStatus.DROPPED) {

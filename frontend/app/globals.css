@@ -1247,3 +1247,53 @@ body .bg-body-tertiary {
 body .bg-white {
   background-color: var(--surface) !important;
 }
+
+/* AI practice quiz under a lesson */
+.ai-quiz-question {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 1rem 1.1rem;
+  margin: 0 0 0.85rem;
+}
+.ai-quiz-question legend {
+  float: none;
+  width: auto;
+  margin-bottom: 0.6rem;
+  line-height: 1.45;
+}
+.ai-quiz-question .form-check {
+  margin-bottom: 0.35rem;
+}
+.ai-quiz-letter {
+  display: inline-block;
+  min-width: 1.4rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ai-quiz-option {
+  padding: 0.3rem 0.55rem;
+  border-radius: 7px;
+  margin-bottom: 0.2rem;
+}
+.ai-quiz-option.is-correct {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.ai-quiz-option.is-wrong {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.ai-quiz-score {
+  background: var(--surface-sunk);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1rem;
+}
+.ai-quiz-score strong {
+  font-size: 1.35rem;
+  margin-right: 0.35rem;
+}
+.ai-quiz-score.perfect {
+  background: var(--good-soft);
+}

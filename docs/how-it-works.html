@@ -545,7 +545,8 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
           <tr><td><code>ForbiddenException</code></td><td><span class="status s403">403</span></td><td>Logged in, but not allowed (not your course, not enrolled)</td></tr>
           <tr><td><code>NotFoundException</code></td><td><span class="status s404">404</span></td><td>The id doesn't exist</td></tr>
           <tr><td><code>ConflictException</code></td><td><span class="status s409">409</span></td><td>Clashes with existing data (duplicate email, enrolling twice)</td></tr>
-          <tr><td><code>TooManyRequestsException</code></td><td><span class="status s429">429</span></td><td>Too many wrong passwords for one email</td></tr>
+          <tr><td><code>TooManyRequestsException</code></td><td><span class="status s429">429</span></td><td>Too many wrong passwords for one email, or too many AI quizzes</td></tr>
+          <tr><td><code>ServiceUnavailableException</code></td><td><span class="status s409">503</span></td><td>The AI service isn't set up, is down or too slow</td></tr>
           <tr><td>Bean Validation, bad JSON</td><td><span class="status s400">400</span></td><td>Request format wrong; details list each field</td></tr>
           <tr><td>Bad login, disabled account</td><td><span class="status s401">401</span></td><td>Wrong password, or not activated</td></tr>
           <tr><td>Database constraint</td><td><span class="status s409">409</span></td><td>Safety net caught something</td></tr>
@@ -598,7 +599,7 @@ classDiagram
 
       <div class="oop">
         <h3>Inheritance</h3>
-        <p class="files"><code>model/User.java</code> → <code>Student</code>, <code>Instructor</code>, <code>Admin</code> · <code>model/Lesson.java</code> → <code>VideoLesson</code>, <code>TextLesson</code> · <code>exception/AppException.java</code> → 5 subclasses</p>
+        <p class="files"><code>model/User.java</code> → <code>Student</code>, <code>Instructor</code>, <code>Admin</code> · <code>model/Lesson.java</code> → <code>VideoLesson</code>, <code>TextLesson</code> · <code>exception/AppException.java</code> → 6 subclasses</p>
         <p>Shared fields and methods (id, name, email, password handling) are written once in <code>User</code>. Each subclass adds only what is specific to it, such as a student's date of birth or an instructor's department. In the database this is <strong>single-table inheritance</strong>: one <code>users</code> table, and the <code>role</code> column tells Hibernate which class to create.</p>
 <pre><code>@Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -614,7 +615,7 @@ public class Student extends User {
 
       <div class="oop">
         <h3>Abstraction</h3>
-        <p class="files">Abstract classes <code>User</code>, <code>Lesson</code>, <code>AppException</code> · interfaces <code>algorithms/StudentSearch.java</code>, <code>algorithms/Sorter.java</code></p>
+        <p class="files">Abstract classes <code>User</code>, <code>Lesson</code>, <code>AppException</code> · interfaces <code>algorithms/StudentSearch.java</code>, <code>algorithms/Sorter.java</code>, <code>ai/QuizGenerator.java</code></p>
         <p>An abstract class says <em>what</em> every subclass must be able to do without saying <em>how</em>. You can't create a plain <code>User</code> or <code>Lesson</code>, only a concrete kind. The interfaces define one contract for several algorithms:</p>
 <pre><code>public interface StudentSearch {
     String name();
@@ -718,6 +719,9 @@ private List&lt;CourseModule&gt; modules = new ArrayList&lt;&gt;();</code></pre>
 
         <dt>Can anyone become an instructor?</dt>
         <dd>Yes, the register page offers Student or Instructor. Admin is refused, so nobody can give themselves admin rights; admins are only created by another admin.</dd>
+
+        <dt>How does the AI quiz work, and can students cheat?</dt>
+        <dd>The backend sends the lesson text (for a video: the readings of its module) to an AI with the key from the server's environment, asks for JSON, and checks it in Java: 5 questions, 4 different options, one correct answer, an explanation. If the answer is unusable it retries once. The browser only gets the questions; the correct answers wait in the student's server-side session until they submit, so they can't be read from the network traffic. Only enrolled students can generate quizzes, at most 10 per 10 minutes. The AI sits behind the <code>QuizGenerator</code> interface, so the provider can change (Gemini, Groq, a local Ollama) without code changes.</dd>
 
         <dt>How are passwords stored?</dt>
         <dd>Only as BCrypt hashes, salted and deliberately slow. The plain password exists only during the login or register request and is never logged or returned.</dd>

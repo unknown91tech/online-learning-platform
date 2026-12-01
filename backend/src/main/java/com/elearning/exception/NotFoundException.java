@@ -9,6 +9,11 @@ public class NotFoundException extends AppException {
         super(what + " " + id + " not found");
     }
 
+    /** For cases where a plain "X 12 not found" would not help the user. */
+    public NotFoundException(String message) {
+        super(message);
+    }
+
     @Override
     public HttpStatus getStatus() {
         return HttpStatus.NOT_FOUND;
