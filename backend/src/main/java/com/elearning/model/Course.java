@@ -59,6 +59,10 @@ public class Course {
     @Column(name = "pass_mark_percent", nullable = false)
     private int passMarkPercent = 50;
 
+    /** Archived = hidden from the catalog and closed for enrollment; enrolled students keep their access. */
+    @Column(nullable = false)
+    private boolean archived;
+
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderIndex ASC")
     private List<CourseModule> modules = new ArrayList<>();
@@ -117,6 +121,28 @@ public class Course {
 
     public boolean hasEnded() {
         return AppTime.today().isAfter(endDate);
+    }
+
+    /**
+     * Takes the course out of the catalog without deleting anything (used instead of deleting a course
+     * that still has students). Like Enrollment, the state only changes through these two methods.
+     */
+    public void archive() {
+        if (archived) {
+            throw new ValidationException("This course is already archived");
+        }
+        archived = true;
+    }
+
+    public void restore() {
+        if (!archived) {
+            throw new ValidationException("This course is not archived");
+        }
+        archived = false;
+    }
+
+    public boolean isArchived() {
+        return archived;
     }
 
     public boolean isTaughtBy(Long instructorId) {

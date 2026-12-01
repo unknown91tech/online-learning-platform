@@ -37,7 +37,7 @@ public class CatalogQueries {
     }
 
     public PageResult<CourseSummary> search(String search, String category, String sort, int page, int size) {
-        StringBuilder where = new StringBuilder(" WHERE 1 = 1");
+        StringBuilder where = new StringBuilder(" WHERE c.archived = FALSE");   // archived courses are not offered
         MapSqlParameterSource params = new MapSqlParameterSource();
         if (search != null && !search.isBlank()) {
             where.append(" AND (c.title ILIKE :q OR c.description ILIKE :q OR u.last_name ILIKE :q)");

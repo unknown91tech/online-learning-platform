@@ -50,7 +50,10 @@ export default function CoursePage() {
   }
 
   async function drop() {
-    if (!confirm("Leave this course? Your progress is kept, so you can pick it up again later.")) return;
+    const question = course?.archived
+      ? "Leave this course? It is no longer offered, so you won't be able to join it again."
+      : "Leave this course? Your progress is kept, so you can pick it up again later.";
+    if (!confirm(question)) return;
     try {
       await api.del(`/student/courses/${id}/enroll`);
       setMessage("You've left the course. Your progress is still saved.");
@@ -171,6 +174,11 @@ export default function CoursePage() {
                     label="Assignments passed"
                   />
                 </div>
+                {course.archived && (
+                  <div className="alert alert-secondary small mt-3 mb-0">
+                    This course is no longer offered to new students. You can still finish it.
+                  </div>
+                )}
                 {course.certificateCode && (
                   <div className="alert alert-success small mt-3 mb-0">
                     You&apos;ve earned the certificate.{" "}
@@ -205,6 +213,11 @@ export default function CoursePage() {
                     </Link>
                   </>
                 )}
+              </>
+            ) : course.archived ? (
+              <>
+                <p className="fw-semibold mb-1">No longer offered</p>
+                <p className="small text-secondary mb-0">The instructor has archived this course, so it takes no new students.</p>
               </>
             ) : course.ended ? (
               <>

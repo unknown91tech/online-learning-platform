@@ -54,7 +54,10 @@ function MyCourses() {
             <article className="surface h-100 p-4 d-flex flex-column">
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className={`badge ${toneFor(c.category)}`}>{c.category}</span>
-                <StatusBadge status={c.status} />
+                <span>
+                  {c.archived && <span className="badge text-bg-secondary me-1">No longer offered</span>}
+                  <StatusBadge status={c.status} />
+                </span>
               </div>
               <h2 className="h4 mb-1">{c.title}</h2>
               <p className="small text-secondary mb-4">

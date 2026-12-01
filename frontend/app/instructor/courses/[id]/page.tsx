@@ -52,6 +52,31 @@ function ManageCourse() {
     [load],
   );
 
+  /**
+   * "Delete course": the backend deletes it when nobody is enrolled, and archives it otherwise
+   * (enrolled students keep their progress and certificates).
+   */
+  async function deleteOrArchive(c: CourseDetail) {
+    const hasStudents = c.enrollmentCount > 0;
+    const question = hasStudents
+      ? `${c.enrollmentCount === 1 ? "1 student is" : `${c.enrollmentCount} students are`} enrolled, so this course will be archived instead of deleted.\n\nIt disappears from the catalog and takes no new students, but enrolled students keep their lessons, grades and certificates. You can restore it later.\n\nArchive the course?`
+      : "Delete this course for good? All modules, lessons and assignments go with it. This can't be undone.";
+    if (!confirm(question)) return;
+    setError(null);
+    try {
+      const { outcome } = await api.del<{ outcome: "DELETED" | "ARCHIVED" }>(`/instructor/courses/${c.id}`);
+      if (outcome === "DELETED") {
+        router.push("/instructor");
+        return;
+      }
+      setMessage("Course archived. It's hidden from the catalog and takes no new students; enrolled students keep their access.");
+      await load();
+    } catch (e) {
+      setError(errorText(e));
+      setMessage(null);
+    }
+  }
+
   if (!course) return error ? <ErrorAlert error={error} /> : <Spinner />;
   if (course.viewerAccess !== "OWNER") return <div className="alert alert-warning">Only the instructor who teaches this course can edit it.</div>;
 
@@ -78,6 +103,20 @@ function ManageCourse() {
       </PageHead>
       <ErrorAlert error={error} onClose={() => setError(null)} />
       <SuccessAlert message={message} onClose={() => setMessage(null)} />
+      {course.archived && (
+        <div className="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <span>
+            <strong>Archived.</strong> This course is hidden from the catalog and takes no new students. Enrolled
+            students can still finish it.
+          </span>
+          <button
+            className="btn btn-sm btn-outline-dark"
+            onClick={() => run(() => api.put(`/instructor/courses/${id}/restore`), "Course restored to the catalog")}
+          >
+            Restore to catalog
+          </button>
+        </div>
+      )}
 
       <ul className="nav nav-tabs mb-3">
         {(["content", "assignments", "details", "students"] as const).map((t) => (
@@ -150,16 +189,14 @@ function ManageCourse() {
               }}
             />
             <hr />
-            <button
-              className="btn btn-outline-danger btn-sm"
-              onClick={async () => {
-                if (!confirm("Delete this course for good? All modules, lessons and assignments go with it. This can't be undone.")) return;
-                if (await run(() => api.del(`/instructor/courses/${id}`), "Course deleted")) router.push("/instructor");
-              }}
-            >
-              Delete course
+            <button className="btn btn-outline-danger btn-sm" onClick={() => deleteOrArchive(course)}>
+              {course.enrollmentCount > 0 ? "Archive course" : "Delete course"}
             </button>
-            <span className="small text-secondary ms-2">Only possible while no students are enrolled.</span>
+            <span className="small text-secondary ms-2">
+              {course.enrollmentCount > 0
+                ? "Students are enrolled, so the course is archived instead of deleted. They keep their progress and certificates."
+                : "No students yet, so the course is deleted for good."}
+            </span>
           </div>
         </div>
       )}

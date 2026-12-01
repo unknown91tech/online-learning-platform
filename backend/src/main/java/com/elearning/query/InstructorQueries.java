@@ -20,7 +20,8 @@ public class InstructorQueries {
     }
 
     public record CourseStats(long id, String title, String category, LocalDate startDate, LocalDate endDate,
-                              long students, long completed, long ungraded, Double averageScorePercent) {
+                              boolean archived, long students, long completed, long ungraded,
+                              Double averageScorePercent) {
     }
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -59,7 +60,7 @@ public class InstructorQueries {
     /** JOIN QUERY #4 - per-course statistics for the instructor dashboard. */
     public List<CourseStats> courseStats(long instructorId) {
         String sql = """
-                SELECT c.id, c.title, c.category, c.start_date, c.end_date,
+                SELECT c.id, c.title, c.category, c.start_date, c.end_date, c.archived,
                        (SELECT COUNT(*) FROM enrollment e
                          WHERE e.course_id = c.id AND e.status <> 'DROPPED') AS students,
                        (SELECT COUNT(*) FROM enrollment e
@@ -76,7 +77,7 @@ public class InstructorQueries {
                 """;
         return jdbc.query(sql, Map.of("instructorId", instructorId), (rs, i) -> new CourseStats(
                 rs.getLong("id"), rs.getString("title"), rs.getString("category"),
-                SqlRows.date(rs, "start_date"), SqlRows.date(rs, "end_date"),
+                SqlRows.date(rs, "start_date"), SqlRows.date(rs, "end_date"), rs.getBoolean("archived"),
                 rs.getLong("students"), rs.getLong("completed"), rs.getLong("ungraded"),
                 SqlRows.nullableDouble(rs, "avg_score")));
     }

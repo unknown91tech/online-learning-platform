@@ -101,6 +101,10 @@ public class CourseService {
                 }
             }
         }
+        // an archived course is gone for everyone except its enrolled students, its instructor and admins
+        if (course.isArchived() && access.equals("PUBLIC")) {
+            throw new NotFoundException("Course", courseId);
+        }
         boolean showContent = !access.equals("PUBLIC");
         boolean isStudentView = access.equals("ENROLLED");
 
@@ -140,7 +144,7 @@ public class CourseService {
         }
 
         return new CourseDetailDto(course.getId(), course.getTitle(), course.getDescription(), course.getCategory(),
-                course.getStartDate(), course.getEndDate(), course.getPassMarkPercent(), course.hasEnded(),
+                course.getStartDate(), course.getEndDate(), course.getPassMarkPercent(), course.hasEnded(), course.isArchived(),
                 course.getInstructor().getId(), course.getInstructor().getFullName(),
                 catalogQueries.countActiveEnrollments(courseId), course.getLessonCount(), access,
                 enrollment == null ? null : enrollment.getStatus().name(),

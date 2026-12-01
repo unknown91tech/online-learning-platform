@@ -25,7 +25,9 @@ public final class AuthDtos {
             @NotBlank @Size(max = 100) String lastName,
             @NotBlank @Email String email,
             @NotBlank @Size(min = 8, max = 72, message = "must be 8 to 72 characters") String password,
-            @Past LocalDate dateOfBirth) {
+            @Past LocalDate dateOfBirth,
+            Role role,                              // STUDENT (default) or INSTRUCTOR; ADMIN is refused
+            @Size(max = 100) String department) {   // instructors only
     }
 
     public record UserDto(long id, Role role, String firstName, String lastName, String fullName, String email) {

@@ -54,10 +54,16 @@ public class InstructorController {
         service.updateCourse(id, request);
     }
 
+    /** Deletes the course, or archives it if students are enrolled: { "outcome": "DELETED" | "ARCHIVED" }. */
     @DeleteMapping("/courses/{id}")
+    public Map<String, String> deleteCourse(@PathVariable long id) {
+        return Map.of("outcome", service.deleteCourse(id).name());
+    }
+
+    @PutMapping("/courses/{id}/restore")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCourse(@PathVariable long id) {
-        service.deleteCourse(id);
+    public void restoreCourse(@PathVariable long id) {
+        service.restoreCourse(id);
     }
 
     @PostMapping("/courses/{id}/modules")

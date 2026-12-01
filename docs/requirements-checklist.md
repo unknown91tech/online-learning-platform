@@ -37,7 +37,7 @@ unless noted. Use this for the report and to prepare the Q&A.
 | Watch lessons | `frontend/components/LessonContent.tsx` (mp4 player / YouTube embed), `StudentService.completeLesson` |
 | Submit assignments | `StudentService.submit` (late flag, update until graded) |
 | Track progress | `ProgressQueries.coursesOfStudent`, progress bars in "My courses" and the learn view |
-| Instructors create content | `service/InstructorService.java`, `frontend/app/instructor/courses/[id]/page.tsx` |
+| Instructors create content | `service/InstructorService.java`, `frontend/app/instructor/courses/[id]/page.tsx`; instructors can sign up themselves (`AuthService.register`); deleting a course with students archives it (`Course.archive()`, Flyway `V3__archive_courses.sql`) |
 | Grade submissions | `InstructorService.grade`, `frontend/app/instructor/courses/[id]/gradebook/page.tsx` |
 | Modules, deadlines | `model/CourseModule.java`, `model/Assignment.java` |
 | Completion verification + certificates | `service/CertificateService.checkAndIssue`, `model/CompletionStatus.java`, public `/verify/{code}` page |

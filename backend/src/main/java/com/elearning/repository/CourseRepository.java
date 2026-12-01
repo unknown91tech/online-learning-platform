@@ -8,6 +8,6 @@ import java.util.List;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
-    @Query("select distinct c.category from Course c order by c.category")
+    @Query("select distinct c.category from Course c where c.archived = false order by c.category")
     List<String> findAllCategories();
 }

@@ -87,6 +87,7 @@ function InstructorDashboard() {
                     <Link href={`/instructor/courses/${c.id}`} className="fw-semibold text-decoration-none link-quiet">
                       {c.title}
                     </Link>
+                    {c.archived && <span className="badge text-bg-secondary ms-2">Archived</span>}
                     <div className="small text-secondary">{c.category}</div>
                   </td>
                   <td className="small">

@@ -14,7 +14,7 @@ import java.util.Map;
 public class ProgressQueries {
 
     public record CourseProgress(long courseId, String title, String category, LocalDate endDate,
-                                 String instructorName, String status, Instant enrolledAt,
+                                 boolean archived, String instructorName, String status, Instant enrolledAt,
                                  long totalLessons, long completedLessons, String certificateCode) {
 
         public int percent() {
@@ -38,7 +38,7 @@ public class ProgressQueries {
      */
     public List<CourseProgress> coursesOfStudent(long studentId) {
         String sql = """
-                SELECT c.id AS course_id, c.title, c.category, c.end_date,
+                SELECT c.id AS course_id, c.title, c.category, c.end_date, c.archived,
                        u.first_name || ' ' || u.last_name AS instructor_name,
                        e.status, e.enrolled_at,
                        COUNT(DISTINCT l.id)         AS total_lessons,
@@ -54,13 +54,14 @@ public class ProgressQueries {
                 LEFT JOIN certificate cert ON cert.enrollment_id = e.id
                 WHERE e.student_id = :studentId
                   AND e.status <> 'DROPPED'
-                GROUP BY c.id, c.title, c.category, c.end_date, u.first_name, u.last_name,
+                GROUP BY c.id, c.title, c.category, c.end_date, c.archived, u.first_name, u.last_name,
                          e.status, e.enrolled_at, cert.verification_code
                 ORDER BY e.enrolled_at DESC
                 """;
         return jdbc.query(sql, Map.of("studentId", studentId), (rs, i) -> new CourseProgress(
                 rs.getLong("course_id"), rs.getString("title"), rs.getString("category"),
-                SqlRows.date(rs, "end_date"), rs.getString("instructor_name"), rs.getString("status"),
+                SqlRows.date(rs, "end_date"), rs.getBoolean("archived"), rs.getString("instructor_name"),
+                rs.getString("status"),
                 SqlRows.instant(rs, "enrolled_at"), rs.getLong("total_lessons"), rs.getLong("completed_lessons"),
                 rs.getString("verification_code")));
     }

@@ -140,4 +140,15 @@ class DomainRulesTest {
         assertTrue(a.matches("CERT-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}"), a);
         assertFalse(a.equals(b));
     }
+
+    @Test
+    void archivingAndRestoringACourse() {
+        assertFalse(course.isArchived(), "new courses are not archived");
+        course.archive();
+        assertTrue(course.isArchived());
+        assertThrows(ValidationException.class, course::archive, "cannot archive twice");
+        course.restore();
+        assertFalse(course.isArchived());
+        assertThrows(ValidationException.class, course::restore, "cannot restore a course that isn't archived");
+    }
 }

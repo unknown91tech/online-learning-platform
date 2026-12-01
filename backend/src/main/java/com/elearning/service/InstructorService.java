@@ -1,6 +1,5 @@
 package com.elearning.service;
 
-import com.elearning.exception.ConflictException;
 import com.elearning.exception.ForbiddenException;
 import com.elearning.exception.NotFoundException;
 import com.elearning.exception.ValidationException;
@@ -96,14 +95,30 @@ public class InstructorService {
         course.update(r.title(), r.description(), r.category(), r.startDate(), r.endDate(), r.passMarkOrDefault());
     }
 
-    /** A course with students cannot be deleted - their progress and certificates would be lost. */
+    public enum DeleteOutcome { DELETED, ARCHIVED }
+
+    /**
+     * "Delete course". Without students the course is really deleted (modules, lessons and assignments go
+     * with it). With enrolled students it is archived instead: deleting would wipe their progress, grades and
+     * certificates, so the course only leaves the catalog and stops taking new students.
+     */
     @Transactional
-    public void deleteCourse(long courseId) {
+    public DeleteOutcome deleteCourse(long courseId) {
         Course course = ownCourse(courseId);
         if (catalogQueries.countActiveEnrollments(courseId) > 0) {
-            throw new ConflictException("This course has enrolled students and cannot be deleted");
+            if (!course.isArchived()) {
+                course.archive();
+            }
+            return DeleteOutcome.ARCHIVED;
         }
         courses.delete(course);
+        return DeleteOutcome.DELETED;
+    }
+
+    /** Puts an archived course back into the catalog. */
+    @Transactional
+    public void restoreCourse(long courseId) {
+        ownCourse(courseId).restore();
     }
 
     // ------------------------------------------------------------------ modules

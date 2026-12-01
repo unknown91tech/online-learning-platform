@@ -105,7 +105,7 @@ public final class CourseDtos {
      */
     public record CourseDetailDto(long id, String title, String description, String category,
                                   LocalDate startDate, LocalDate endDate, int passMarkPercent, boolean ended,
-                                  long instructorId, String instructorName, long enrollmentCount,
+                                  boolean archived, long instructorId, String instructorName, long enrollmentCount,
                                   int lessonCount, String viewerAccess, String enrollmentStatus,
                                   List<ModuleDto> modules, List<AssignmentDto> assignments,
                                   CompletionDto progress, String certificateCode) {

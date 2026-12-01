@@ -267,7 +267,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
         <div class="source">
           <h3>Flyway migrations</h3>
           <p class="when">At startup, before anything else</p>
-          <p>Creates the empty tables. <code>V1__create_schema.sql</code> makes 9 tables and 9 sequences, and <code>V2__drop_unused_columns.sql</code> removes 3 columns we didn't need. Hibernate then only <em>validates</em> that the Java classes match (<code>ddl-auto=validate</code>); it never changes tables.</p>
+          <p>Creates the empty tables. <code>V1__create_schema.sql</code> makes 9 tables and 9 sequences, <code>V2__drop_unused_columns.sql</code> removes 3 columns we didn't need, and <code>V3__archive_courses.sql</code> adds the flag for archived courses. Hibernate then only <em>validates</em> that the Java classes match (<code>ddl-auto=validate</code>); it never changes tables.</p>
         </div>
         <div class="source">
           <h3>Demo seeder</h3>
@@ -303,8 +303,8 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
         <table>
           <thead><tr><th>Table</th><th>Holds</th><th>Written by</th><th>Read by</th></tr></thead>
           <tbody>
-            <tr><td><code>users</code></td><td>Students, instructors and admins in one table; the <code>role</code> column says which</td><td>AuthService.registerStudent, AdminService, ImportService</td><td>Login, AdminQueries (user search)</td></tr>
-            <tr><td><code>course</code></td><td>Title, category, dates, pass mark, instructor</td><td>InstructorService, ImportService</td><td>CatalogQueries (catalog), CourseService.detail</td></tr>
+            <tr><td><code>users</code></td><td>Students, instructors and admins in one table; the <code>role</code> column says which</td><td>AuthService.register, AdminService, ImportService</td><td>Login, AdminQueries (user search)</td></tr>
+            <tr><td><code>course</code></td><td>Title, category, dates, pass mark, instructor, archived flag</td><td>InstructorService, ImportService</td><td>CatalogQueries (catalog), CourseService.detail</td></tr>
             <tr><td><code>module</code></td><td>Sections of a course, in order</td><td>InstructorService (via Course.addModule)</td><td>CourseService.detail</td></tr>
             <tr><td><code>lesson</code></td><td>Video or text lessons in one table; <code>lesson_type</code> says which</td><td>InstructorService (via CourseModule.addLesson)</td><td>CourseService.detail, progress queries</td></tr>
             <tr><td><code>assignment</code></td><td>Task, deadline, max points</td><td>InstructorService (via Course.addAssignment)</td><td>CourseService.detail, gradebook</td></tr>
@@ -396,7 +396,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
         <li><span class="where">AuthProvider.tsx · homeFor()</span><strong>Go to the right home</strong><p>The response is a <code>UserDto</code> without the password hash. Students go to <code>/my-courses</code>, instructors to <code>/instructor</code> and admins to <code>/admin</code>. On every page load, <code>GET /api/auth/me</code> restores the user.</p></li>
       </ol>
       <p><strong>Why CSRF protection is off:</strong> the cookie is SameSite=Strict and the frontend calls the API on the same origin, so other websites cannot send requests with it. The reason is written in <code>SecurityConfig.java</code>.</p>
-      <p><strong>Self-registration</strong> (<code>/api/auth/register</code>) always creates a <code>Student</code>. Only an admin can create instructors and admins.</p>
+      <p><strong>Self-registration</strong> (<code>/api/auth/register</code>) creates a <code>Student</code> or an <code>Instructor</code>, depending on the choice on the register page; a <code>switch</code> on the role picks the subclass. Asking for <code>ADMIN</code> is refused with 400, so admins can only be created by another admin.</p>
     </section>
 
     <!-- ============================================================ CHECKS -->
@@ -460,7 +460,9 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
             <tr><td>Cannot enroll twice (a dropped enrollment is reactivated instead)</td><td class="file"><code>StudentService.enroll</code></td><td><span class="status s409">409</span> "You are already enrolled"</td></tr>
             <tr><td>Must be enrolled (and not dropped) to finish lessons or submit</td><td class="file"><code>StudentService.requireEnrolled</code></td><td><span class="status s403">403</span> "Enroll in the course first"</td></tr>
             <tr><td>Instructors may only change or view the gradebook of their own courses</td><td class="file"><code>InstructorService.requireOwner</code></td><td><span class="status s403">403</span> "You can only change your own courses"</td></tr>
-            <tr><td>A course with enrolled students cannot be deleted</td><td class="file"><code>InstructorService.deleteCourse</code></td><td><span class="status s409">409</span></td></tr>
+            <tr><td>A course with enrolled students is archived instead of deleted: hidden from the catalog, closed for new students, enrolled students keep their progress and certificates. The instructor can restore it</td><td class="file"><code>InstructorService.deleteCourse</code>, <code>Course.archive()</code></td><td>200 <code>{"outcome":"ARCHIVED"}</code></td></tr>
+            <tr><td>Cannot enroll in an archived course</td><td class="file"><code>StudentService.enroll</code></td><td><span class="status s400">400</span> "This course is no longer offered"</td></tr>
+            <tr><td>Signing up as admin is refused</td><td class="file"><code>AuthService.register</code></td><td><span class="status s400">400</span></td></tr>
             <tr><td>A lesson's type cannot change from video to text</td><td class="file"><code>InstructorService.updateLesson</code></td><td><span class="status s400">400</span></td></tr>
             <tr><td>Email must be unused (register, create user)</td><td class="file"><code>AuthService</code>, <code>AdminService</code></td><td><span class="status s409">409</span> "An account with this email already exists"</td></tr>
             <tr><td>An admin cannot delete their own account, or an instructor who still teaches</td><td class="file"><code>AdminService.deleteUser</code></td><td><span class="status s400">400</span> / <span class="status s409">409</span></td></tr>
@@ -542,7 +544,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line
           <tr><td><code>ValidationException</code></td><td><span class="status s400">400</span></td><td>The data breaks a rule</td></tr>
           <tr><td><code>ForbiddenException</code></td><td><span class="status s403">403</span></td><td>Logged in, but not allowed (not your course, not enrolled)</td></tr>
           <tr><td><code>NotFoundException</code></td><td><span class="status s404">404</span></td><td>The id doesn't exist</td></tr>
-          <tr><td><code>ConflictException</code></td><td><span class="status s409">409</span></td><td>Clashes with existing data (duplicate email, course still has students)</td></tr>
+          <tr><td><code>ConflictException</code></td><td><span class="status s409">409</span></td><td>Clashes with existing data (duplicate email, enrolling twice)</td></tr>
           <tr><td><code>TooManyRequestsException</code></td><td><span class="status s429">429</span></td><td>Too many wrong passwords for one email</td></tr>
           <tr><td>Bean Validation, bad JSON</td><td><span class="status s400">400</span></td><td>Request format wrong; details list each field</td></tr>
           <tr><td>Bad login, disabled account</td><td><span class="status s401">401</span></td><td>Wrong password, or not activated</td></tr>
@@ -710,6 +712,12 @@ private List&lt;CourseModule&gt; modules = new ArrayList&lt;&gt;();</code></pre>
 
         <dt>How is the certificate issued automatically?</dt>
         <dd><code>CertificateService.checkAndIssue</code> runs after every completed lesson and every grade. It counts lessons, completed lessons, assignments and passed assignments in one query, and issues the certificate the first time all of them match.</dd>
+
+        <dt>What happens when an instructor deletes a course that has students?</dt>
+        <dd>It is archived instead of deleted. Deleting would wipe the students' progress, grades and certificates (the foreign keys cascade). Archived means: gone from the catalog, closed for new enrollments, but enrolled students can finish it and their certificates still verify. The instructor can restore it. A course without students is deleted for real.</dd>
+
+        <dt>Can anyone become an instructor?</dt>
+        <dd>Yes, the register page offers Student or Instructor. Admin is refused, so nobody can give themselves admin rights; admins are only created by another admin.</dd>
 
         <dt>How are passwords stored?</dt>
         <dd>Only as BCrypt hashes, salted and deliberately slow. The plain password exists only during the login or register request and is never logged or returned.</dd>

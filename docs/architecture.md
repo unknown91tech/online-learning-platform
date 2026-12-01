@@ -193,6 +193,7 @@ erDiagram
         date start_date
         date end_date "CHECK end >= start"
         int pass_mark_percent
+        boolean archived "hidden from catalog, V3"
     }
     MODULE {
         bigint id PK

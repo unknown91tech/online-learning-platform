@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * POST /api/auth/register  - student sign-up
+ * POST /api/auth/register  - sign-up as a student or an instructor
  * POST /api/auth/login     - checks email + password (BCrypt) and starts a session
  * POST /api/auth/logout    - handled by Spring Security (see SecurityConfig)
  * GET  /api/auth/me        - the logged-in user, or 401
@@ -53,7 +53,7 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserDto register(@Valid @RequestBody RegisterRequest request) {
-        return authService.registerStudent(request);
+        return authService.register(request);
     }
 
     @PostMapping("/login")

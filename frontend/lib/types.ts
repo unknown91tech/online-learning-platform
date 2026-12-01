@@ -88,6 +88,8 @@ export interface CourseDetail {
   endDate: string;
   passMarkPercent: number;
   ended: boolean;
+  /** Taken out of the catalog by the instructor; enrolled students keep access. */
+  archived: boolean;
   instructorId: number;
   instructorName: string;
   enrollmentCount: number;
@@ -105,6 +107,7 @@ export interface CourseProgress {
   title: string;
   category: string;
   endDate: string;
+  archived: boolean;
   instructorName: string;
   status: string;
   enrolledAt: string;
@@ -134,6 +137,7 @@ export interface CourseStats {
   category: string;
   startDate: string;
   endDate: string;
+  archived: boolean;
   students: number;
   completed: number;
   ungraded: number;

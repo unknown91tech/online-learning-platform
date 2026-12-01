@@ -63,11 +63,14 @@ public class StudentService {
         this.certificateService = certificateService;
     }
 
-    /** Rules: course exists, has not ended, and the student is not already enrolled. */
+    /** Rules: course exists, is not archived, has not ended, and the student is not already enrolled. */
     @Transactional
     public void enroll(long courseId) {
         Student student = me();
         Course course = courses.findById(courseId).orElseThrow(() -> new NotFoundException("Course", courseId));
+        if (course.isArchived()) {
+            throw new ValidationException("This course is no longer offered - enrollment is closed");
+        }
         if (course.hasEnded()) {
             throw new ValidationException("This course ended on " + course.getEndDate() + " - enrollment is closed");
         }

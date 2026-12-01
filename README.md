@@ -161,13 +161,13 @@ the duplicate check working. Use a fresh database or a different student count.
 
 | Method | Path | Role |
 |---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` · GET `/api/auth/me` | everyone |
+| POST | `/api/auth/register` (as student or instructor; `role` field, admin not allowed), `/api/auth/login`, `/api/auth/logout` · GET `/api/auth/me` | everyone |
 | GET | `/api/courses?search=&category=&sort=title\|popular\|newest\|startDate&page=&size=` | public |
 | GET | `/api/courses/{id}`, `/api/courses/categories`, `/api/certificates/verify/{code}` | public |
 | POST / DELETE | `/api/student/courses/{id}/enroll` | student |
 | GET | `/api/student/courses`, `/api/student/certificates` | student |
 | POST | `/api/student/lessons/{id}/complete`, `/api/student/assignments/{id}/submission` | student |
-| GET / POST | `/api/instructor/courses` · PUT / DELETE `/api/instructor/courses/{id}` | instructor |
+| GET / POST | `/api/instructor/courses` · PUT / DELETE `/api/instructor/courses/{id}` (DELETE archives the course instead if students are enrolled) · PUT `/api/instructor/courses/{id}/restore` | instructor |
 | POST / PUT / DELETE | `/api/instructor/courses/{id}/modules`, `/modules/{id}`, `/modules/{id}/lessons`, `/lessons/{id}`, `/courses/{id}/assignments`, `/assignments/{id}` | instructor |
 | GET | `/api/instructor/courses/{id}/gradebook?ungradedOnly=`, `/api/instructor/courses/{id}/students` | instructor |
 | PUT | `/api/instructor/submissions/{id}/grade` | instructor |
